@@ -18,9 +18,7 @@ h1,p{margin:0}
 #cup{position:fixed;inset:0;width:100%;height:100%}#cam{position:fixed;max-width:none;object-fit:fill}
 /* #frame 안이 갤럭시 카메라로 찍히는 범위. 바깥은 어둡게 덮는다 */
 #frame{position:fixed;overflow:visible;pointer-events:none;box-shadow:0 0 0 200vmax rgba(0,0,0,.6)}
-#ring,#box,#bars{position:absolute}#frame svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--goal);stroke-width:4}#frame svg>:first-child{stroke:#000;stroke-opacity:.55;stroke-width:8}
-#ring{left:50%;top:50%;transform:translate(-50%,-50%)}
-#bars{top:0;bottom:0;left:22%;right:22%}
+#guide{position:absolute;left:0;top:0}
 #zoom{font-size:1rem;font-weight:600;margin-bottom:4px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 #ui{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px;pointer-events:none;
 padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
@@ -39,9 +37,9 @@ button{font-family:inherit;font-size:1.125rem;font-weight:600;line-height:1.3;mi
 <body>
 <svg id="cup" aria-hidden="true"></svg>
 <video id="cam" playsinline muted autoplay hidden></video>
-<div id="frame" aria-hidden="true"><div id="bars" hidden><svg><g><line x1="0" y1="0" x2="0" y2="100%"/><line x1="100%" y1="0" x2="100%" y2="100%"/></g><g><line x1="0" y1="0" x2="0" y2="100%"/><line x1="100%" y1="0" x2="100%" y2="100%"/></g></svg></div><div id="ring" hidden><svg><ellipse cx="50%" cy="50%" rx="50%" ry="50%"/><ellipse cx="50%" cy="50%" rx="50%" ry="50%"/></svg></div><div id="box" hidden><svg><rect width="100%" height="100%" rx="10"/><rect width="100%" height="100%" rx="10"/></svg></div></div>
+<div id="frame" aria-hidden="true"><canvas id="guide"></canvas></div>
 <div id="ui">
-  <div class="p"><p id="zoom" hidden>2배로 찍을 사진이에요. 이 화면은 이미 2배예요.</p><p id="count" hidden></p><h1 id="aim"></h1></div>
+  <div class="p"><p id="zoom" hidden></p><p id="count" hidden></p><h1 id="aim"></h1></div>
   <div class="p"><div id="low"><svg id="side" viewBox="0 0 100 100" role="img" aria-label="옆에서 본 폰. 빨강이 지금, 초록이 목표"></svg>
     <div><p id="word" class="idle" role="status">폰을 들어 보세요</p><p id="tip"></p></div><button id="next" type="button" hidden></button></div><button id="back" type="button" hidden>앞 동작 다시</button>
     <p id="note" hidden></p><button id="on" type="button" hidden>카메라와 센서 켜기</button></div>
@@ -55,29 +53,29 @@ const clip=(v,lo,hi,d)=>typeof v==="number"&&isFinite(v)?Math.max(lo,Math.min(hi
 const word=(v,n)=>typeof v==="string"?v.replace(/[\u0000-\u001f<>]/g,"").trim().slice(0,n):"";
 const name=v=>word(v,10).replace(/[^\p{L}\p{N} ]/gu,"").trim();
 const josa=(w,a,c)=>{const k=w.charCodeAt(w.length-1)-0xAC00;return w+(k>=0&&k<11172&&k%28?a:c);};
-const MOVE=["back","closer","up","down","around","place"];
+const MOVE=["back","closer","up","down","around","place","zoom"];
 /* 사진코치가 넘겨주는 동작. 옮기기: {m,n,h:높이%,r:가로/세로,at:[x,y],d,c} 기울이기: {m:"tilt",t,k,n,lid,w:너비%} */
 function load(){const p=new URLSearchParams(location.hash.slice(1).replace(/^t(\d)/,"t=$1"));let a=[];
   if(p.get("s"))try{a=JSON.parse(p.get("s"));}catch(e){}
   if(!Array.isArray(a)||!a.length)a=[{m:"tilt",t:/^\d{1,3}$/.test(p.get("t")||"")?+p.get("t"):85,k:p.get("k"),n:p.get("n")}];
-  zoom=p.get("z")==="2"?2:1;wide=p.get("o")==="l";
+  const z=+p.get("z");told=[.6,1,1.3,1.5,1.7,2,4].includes(z)?z:0;zoom=Math.max(1,told);wide=p.get("o")==="l";
   a=a.filter(s=>s&&(s.m==="tilt"||MOVE.includes(s.m))).slice(0,2).map(s=>{
     if(s.m!=="tilt")return{m:s.m,n:name(s.n)||"주인공",h:clip(s.h,10,92,null),r:clip(s.r,.1,8,null),at:Array.isArray(s.at)?[clip(s.at[0],5,95,50),clip(s.at[1],5,95,50)]:[50,50],d:s.d==="left"?"왼쪽":s.d==="right"?"오른쪽":"",c:word(s.c,90)};
     let g=clip(s.t,0,90,85),l="";const k=["round","line"].includes(s.k)?s.k:"none";
     if(k==="round")[g,l]=LOOK.reduce((x,y)=>Math.abs(y[0]-g)<Math.abs(x[0]-g)?y:x);if(k==="line")g=90;
     return{m:"tilt",goal:g,look:l,kind:k,n:name(s.n)||"그릇",lid:s.lid===true||s.lid===1,w:clip(s.w,20,80,null)};});
   return a.length?a:[{m:"tilt",goal:85,look:LOOK[0][1],kind:"round",n:"컵",lid:false,w:null}];}
-let zoom=1,wide=false,at=0,done=false,kind="none",goal=85;
+let told=0,zoom=1,wide=false,at=0,done=false,kind="none",goal=85;
 const STEPS=load(),cur=()=>STEPS[at],isTilt=()=>cur().m==="tilt";
 const flat=d=>Math.max(.03,Math.cos(Math.min(90,d)*Math.PI/180)); // 화면 가운데에 놓인 둥근 윗면의 세로/가로
 let pitch=null,roll=0,was=false,stream=null,live=false,listening=false;
 
 const b=(t)=>{const n=document.createElement("b");n.textContent=t;return n;};
-const AFTER=()=>zoom===2?"갤럭시 카메라에서 2를 누르고 그대로 찍으세요.":"갤럭시 카메라를 켜고 그대로 찍으세요.";
+const AFTER=()=>told?`갤럭시 카메라를 ${told}배로 맞추고 그대로 찍으세요.`:"갤럭시 카메라를 켜고 그대로 찍으세요.";
 const boxed=s=>s.h!=null&&s.r!=null&&s.m!=="around"&&!((s.m==="up"||s.m==="down")&&STEPS[at+1]?.m==="tilt"); // 높이는 뒤의 기울이기에서 테두리로 맞춘다
 function enter(i){at=i;done=false;was=false;const s=cur(),a=$("aim"),later=STEPS[i+1];a.textContent="";document.body.classList.toggle("move",!isTilt());document.body.classList.remove("ok");
   $("count").hidden=STEPS.length<2;$("count").textContent=`${STEPS.length}개 중 ${i+1}번째 · ${isTilt()?"기울이기":"옮기기"}`;$("back").hidden=!i;
-  kind=isTilt()?s.kind:"none";goal=isTilt()?s.goal:85;$("ring").hidden=kind!=="round";$("bars").hidden=kind!=="line";$("box").hidden=isTilt()||!boxed(s);
+  kind=isTilt()?s.kind:"none";goal=isTilt()?s.goal:85;
   $("next").hidden=isTilt();$("next").textContent=later?"맞췄어요, 다음":"맞췄어요";$("word").className="idle";
   if(isTilt()){
     if(kind==="round")a.append(s.n+(s.lid?" 뚜껑 테두리가 ":" 윗면이 "),b(s.look)," 보이면 멈추세요");
@@ -87,11 +85,11 @@ function enter(i){at=i;done=false;was=false;const s=cur(),a=$("aim"),later=STEPS
   }else if(boxed(s)){
     const size=s.m==="back"||s.m==="closer";
     a.append(josa(s.n,"이 ","가 "),b(size&&later?"초록 네모와 같은 크기면":"초록 네모에 꼭 맞으면")," 멈추세요");
-    $("word").textContent=size?"네모보다 크면 뒤로, 작으면 앞으로":s.m==="place"?"폰을 조금씩 옮겨 네모에 넣으세요":"네모보다 아래면 폰을 내리고, 위면 올리세요";
-    $("tip").textContent=size?(later?"자리는 달라도 돼요. 크기만 맞추세요.":"폰을 통째로 앞뒤로 옮기세요."):s.m==="place"?"":"폰을 기울이지 말고 통째로 옮기세요.";
+    $("word").textContent=size?"네모보다 크면 뒤로, 작으면 앞으로":s.m==="place"||s.m==="zoom"?"폰을 조금씩 옮겨 네모에 넣으세요":"네모보다 아래면 폰을 내리고, 위면 올리세요";
+    $("tip").textContent=size?(later?"자리는 달라도 돼요. 크기만 맞추세요.":"폰을 통째로 앞뒤로 옮기세요."):s.m==="place"?"":s.m==="zoom"?"크기는 배율로 이미 맞췄어요. 자리만 맞추세요.":"폰을 기울이지 말고 통째로 옮기세요.";
   }else{
     if(s.c)a.append(s.c);else a.append(b(s.n)," 모습이 달라지는지 보면서 옮기세요");
-    $("word").textContent=s.m==="around"?`${s.d?s.d+"으로":"옆으로"} 돌아가세요 ${s.d==="왼쪽"?"←":"→"}`:{up:"폰을 통째로 올리세요 ↑",down:"폰을 통째로 내리세요 ↓",back:"한 걸음 물러나세요",closer:"한 걸음 다가가세요",place:"폰을 조금씩 옮기세요"}[s.m];
+    $("word").textContent=s.m==="around"?`${s.d?s.d+"으로":"옆으로"} 돌아가세요 ${s.d==="왼쪽"?"←":"→"}`:{up:"폰을 통째로 올리세요 ↑",down:"폰을 통째로 내리세요 ↓",back:"한 걸음 물러나세요",closer:"한 걸음 다가가세요",place:"폰을 조금씩 옮기세요",zoom:"제자리에서 이 크기를 기억하세요"}[s.m];
     $("tip").textContent=s.m==="around"?josa(s.n,"을","를")+" 계속 화면 가운데에 두세요.":later&&(s.m==="up"||s.m==="down")?"높이는 다음에 초록 테두리로 한 번 더 맞춰요.":"";
   }
   if(wide&&innerWidth<innerHeight)$("tip").textContent+=" 가로 사진이니 자동 회전을 켜고 폰을 눕히세요.";
@@ -107,10 +105,18 @@ function place(){const W=innerWidth,H=innerHeight,tall=H>=W,f=tall?Math.min(W,H*
   put($("frame"),fw,fh,(W-fw)/2,(H-fh)/2);
   const v=$("cam"),vw=v.videoWidth||3,vh=v.videoHeight||4,a=Math.min(vw,vh)/Math.max(vw,vh),short=f/photoPart(a)*zoom,w=vw<=vh?short:short/a,h=vw<=vh?short/a:short;
   put(v,w,h,(W-w)/2,(H-h)/2);
-  const s=cur(),rw=fw*(s.w?s.w/100:.52);$("ring").style.width=rw+"px";$("ring").style.height=Math.max(rw*flat(goal),8)+"px";ringW=rw;
+  const s=cur(),rw=fw*(s.w?s.w/100:.52);ringW=rw;let sq=null;
   if(!isTilt()&&boxed(s)){let bh=fh*s.h/100,bw=bh*s.r;const k=Math.min(1,fw*.94/bw);bw*=k;bh*=k;
-    put($("box"),bw,bh,Math.max(0,Math.min(fw-bw,fw*s.at[0]/100-bw/2)),Math.max(0,Math.min(fh-bh,fh*s.at[1]/100-bh/2)));}}
+    sq=[Math.max(0,Math.min(fw-bw,fw*s.at[0]/100-bw/2)),Math.max(0,Math.min(fh-bh,fh*s.at[1]/100-bh/2)),bw,bh];}
+  guide(fw,fh,sq);}
 let ringW=200;
+function guide(fw,fh,sq){const c=$("guide"),d=window.devicePixelRatio||1;c.width=Math.round(fw*d);c.height=Math.round(fh*d);c.style.width=fw+"px";c.style.height=fh+"px";
+  const g=c.getContext("2d");g.scale(d,d);g.beginPath();
+  if(sq){const[x,y,w,h]=sq,m=4,X=Math.max(m,x),Y=Math.max(m,y);g.roundRect?g.roundRect(X,Y,Math.min(w,fw-m-X),Math.min(h,fh-m-Y),10):g.rect(X,Y,Math.min(w,fw-m-X),Math.min(h,fh-m-Y));}
+  else if(kind==="round")g.ellipse(fw/2,fh/2,ringW/2,Math.max(ringW*flat(goal),8)/2,0,0,7);
+  else if(kind==="line")for(const x of[.22,.78]){g.moveTo(fw*x,0);g.lineTo(fw*x,fh);}
+  else return;
+  g.strokeStyle="rgba(0,0,0,.55)";g.lineWidth=8;g.stroke();g.strokeStyle="#6fe39a";g.lineWidth=4;g.stroke();}
 
 // 기기 좌표에서 본 위쪽 방향으로 기울기와 좌우 수평을 구한다
 function tilt(beta,gamma,scr){const r=Math.PI/180,b=beta*r,g=gamma*r,x=-Math.cos(b)*Math.sin(g),y=Math.sin(b),z=Math.cos(b)*Math.cos(g),k=((scr%360)+360)%360;
@@ -157,7 +163,7 @@ $("on").onclick=()=>{tried=true;start();};
 /* 갤럭시 카메라로 넘어가면 카메라를 바로 놓아 준다 */
 document.addEventListener("visibilitychange",()=>{if(document.hidden)off();else camera();});
 window.addEventListener("pagehide",off);window.addEventListener("resize",()=>{place();draw();});$("cam").addEventListener("resize",place);$("cam").addEventListener("loadedmetadata",place);window.addEventListener("hashchange",()=>location.reload());
-$("zoom").hidden=zoom!==2;enter(0);start();
+$("zoom").hidden=!told;$("zoom").textContent=told===.6?"0.6배로 찍을 사진이에요. 이 화면은 1배예요.":`${told}배로 찍을 사진이에요. 이 화면도 ${told}배예요.`;enter(0);start();
 </script>
 </body>
 </html>
