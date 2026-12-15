@@ -1,7 +1,7 @@
 {
   "name": "CameraCoach · 갤럭시 Z 폴드8 사진 코치",
   "short_name": "사진코치",
-  "description": "초점·위치·각도·빛을 그림으로 배우는 촬영 코치 · 보정 없음 · 외부 전송 0%",
+  "description": "배경·빛·각도·위치를 그림으로 배우는 촬영 코치 · 보정 없음 · 외부 전송 0%",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",

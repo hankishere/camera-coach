@@ -764,17 +764,18 @@
     <section id="tabPanelLearn" role="tabpanel" aria-labelledby="tabBtnLearn">
       <div class="hero-summary">
         <h1 class="hero-num" style="margin:0;">오늘 뭘 찍어요?</h1>
-        <p class="hero-lead">하나 고르고 두 그림의 차이만 보세요. 보정 없이 찍을 때 바꿀 것만 알려줘요.</p>
+        <p class="hero-lead">배경부터 고르고, 그 안에 주인공을 놓아요. 두 그림의 차이만 보세요.</p>
       </div>
       <div id="learnSceneStrip" class="quick-cat-grid" role="group" aria-label="찍을 사진 종류"></div>
       <div id="learnTopicRow" class="topic-row" role="group" aria-label="배울 내용"></div>
       <div id="learnCard" class="card" aria-live="polite"></div>
 
       <div class="card">
-        <h2 class="card-h2">카메라는 처음 한 번만 맞춰 두세요</h2>
+        <h2 class="card-h2">카메라에서 미리 알아 둘 것</h2>
         <ul class="step-list">
           <li><strong>격자와 수평 안내선 켜기:</strong> 카메라 설정의 구도 가이드에서 켜요. 찍는 화면에서 바로 수평을 볼 수 있어요.</li>
-          <li><strong>1.5배로 찍기:</strong> 1x 버튼을 누른 채 옆으로 밀어 맞춰요. 주변이 빠지고 주인공이 커져요.</li>
+          <li><strong>주인공 한 번 누르기:</strong> 눈이나 음식을 누르면 그곳이 또렷해져요. 찍을 때마다 해요.</li>
+          <li><strong>당기기는 나중에:</strong> 먼저 자리를 옮겨 배경을 비워요. 그래도 복잡할 때만 1.5~2배로 당겨요.</li>
           <li><strong>커버 화면 미리보기 켜기:</strong> 폴드8을 펼치면 상대가 자기 모습을 보며 표정을 잡을 수 있어요.</li>
         </ul>
         <p class="sub-note">메뉴 이름은 카메라 버전에 따라 조금 다를 수 있어요. 조용한 곳에서는 UHD 동영상을 찍으면서 스냅샷 버튼을 쓰는 방법도 있어요.</p>
@@ -792,8 +793,8 @@
       <div id="coachEmptyCard" class="card">
         <h2 class="card-h2">아직 선택한 사진이 없어요</h2>
         <ol class="step-list">
-          <li>사진 위에서 시선을 뺏는 가장자리와 더 가까이 담을 범위를 보여줘요.</li>
-          <li>초점, 위치, 각도, 빛 그림 중 내 사진과 비슷한 쪽을 골라요.</li>
+          <li>주인공 말고 뒤와 앞에 무엇이 있는지 먼저 봐요.</li>
+          <li>배경, 빛, 각도, 위치 그림에서 내 사진과 비슷한 쪽을 골라요.</li>
           <li>다음 한 장에서 바꿀 것 하나만 기억해요.</li>
         </ol>
         <p class="sub-note">사진은 휴대폰 밖으로 나가지 않고, 원본도 바뀌지 않아요.</p>
@@ -801,7 +802,7 @@
 
       <!-- 1B. Loading State -->
       <div id="coachLoadingCard" class="card hidden" aria-live="polite">
-        <h2 class="card-h2">사진 구도와 빛을 분석하고 있어요</h2>
+        <h2 class="card-h2">사진을 불러오고 있어요</h2>
         <div class="skeleton-stage">기기 안에서 안전하게 읽는 중…</div>
         <div class="skeleton-bar" style="margin-top:1rem;width:75%;"></div>
         <div class="skeleton-bar" style="width:55%;"></div>
@@ -824,9 +825,9 @@
             <div id="stageFrame" class="stage-frame">
               <canvas id="coachCanvas" width="600" height="450"></canvas>
             </div>
-            <p id="stageHint" class="sub-note">파란 선까지 더 다가가 보세요. 주황 점선은 시선을 뺏는 가장자리예요.</p>
+            <p id="stageHint" class="sub-note"></p>
 
-            <div class="view-btn-grid" role="group" aria-label="사진 비교 보기 방식">
+            <div id="viewBtns" class="view-btn-grid hidden" role="group" aria-label="사진 비교 보기 방식">
               <button type="button" id="viewBtnOverlay" class="btn-secondary" aria-pressed="true" onclick="setDisplayMode('overlay')">구도 표시</button>
               <button type="button" id="viewBtnCompare" class="btn-secondary" aria-pressed="false" onclick="setDisplayMode('compare')">반반 비교</button>
               <button type="button" id="viewBtnBefore" class="btn-secondary" aria-pressed="false" onclick="setDisplayMode('before')">원본</button>
@@ -848,19 +849,19 @@
             </div>
 
             <div style="margin-top:0.75rem;">
-              <button type="button" class="btn-secondary" style="width:100%;" onclick="downloadCleanCopy()">이 구도로 사본 저장 (보정 없음)</button>
+              <button id="saveCropBtn" type="button" class="btn-secondary hidden" style="width:100%;" onclick="downloadCleanCopy()">이 구도로 사본 저장 (보정 없음)</button>
             </div>
           </div>
         </div>
 
         <!-- Right Column: Focused Coaching Cards -->
         <div>
-          <!-- Card 1: Framing & Honest Distractions -->
-          <div class="card">
-            <h2 class="card-h2" id="ruleCardTitle">가장자리 정리 가이드</h2>
-            <p class="card-desc" id="ruleCardBody"></p>
+          <div class="card" id="checkCard"></div>
+
+          <div class="card hidden" id="bgCard">
+            <h2 class="card-h2">배경은 이 순서로 바꿔요</h2>
+            <ol id="bgSteps" class="step-list"></ol>
             <ul id="issueList" class="issue-pill-list"></ul>
-            <p id="ruleCheckNote" class="sub-note"></p>
           </div>
 
           <div class="card" id="lightAlertCard">
@@ -869,7 +870,6 @@
             <div id="lightCamSvgBox" class="diagram-box" aria-label="삼성 카메라에서 누르고 밝기 막대를 미는 그림"></div>
           </div>
 
-          <div class="card" id="checkCard"></div>
         </div>
       </div>
     </section>
@@ -941,37 +941,6 @@
   <script src="./lessons.js"></script>
   <script>
     // =========================================================================
-    // 1. EMBEDDED coach.sqlite 44 RULES & POLICY ENGINE (engine.py parity)
-    // =========================================================================
-    const COACH_RULES = [{"id": "C01", "scene": "C", "style": "*", "priority": 99, "feature": "motion", "op": ">", "onset": 0.045, "off": 0.025, "mode": "LIVE", "cue": "팔꿈치를 몸에 붙여요", "reason": "화면 전체가 움직이고 있어요", "check_cue": "배경의 선이 멈추면 찍어요"}, {"id": "P02", "scene": "P", "style": "*", "priority": 98, "feature": "tight", "op": ">", "onset": 0.78, "off": 0.5, "mode": "BOTH", "cue": "조금 더 넓게 담아 봐요", "reason": "위아래가 동시에 잘려 보여요", "check_cue": "머리와 신발이 모두 들어오면 돼요"}, {"id": "C02", "scene": "C", "style": "*", "priority": 97, "feature": "blur", "op": ">", "onset": 0.78, "off": 0.55, "mode": "POST", "cue": "주인공을 눌러 다시 초점을 맞춰요", "reason": "주인공의 윤곽이 흐려 보여요", "check_cue": "눈이나 재료의 결이 보이는지 확인해요"}, {"id": "P01", "scene": "P", "style": "*", "priority": 96, "feature": "cutHead", "op": ">", "onset": 0.75, "off": 0.4, "mode": "BOTH", "cue": "폰을 위로 살짝 향해요", "reason": "머리 윗부분이 화면에 걸렸어요", "check_cue": "머리 위에 작은 틈이 보이면 멈춰요"}, {"id": "P03", "scene": "P", "style": "*", "priority": 95, "feature": "footGap", "op": "<", "onset": 0.024, "off": 0.05, "mode": "BOTH", "cue": "신발 아래 바닥을 조금 넣어요", "reason": "신발이 화면 아래에 붙었어요", "check_cue": "신발 밑에 바닥 한 줄이 보이면 돼요"}, {"id": "C03", "scene": "C", "style": "*", "priority": 94, "feature": "clip", "op": ">", "onset": 0.1, "off": 0.04, "mode": "BOTH", "cue": "밝기를 조금 내려 결을 확인해요", "reason": "밝은 부분에서 무늬가 사라져요", "check_cue": "가장 밝은 곳에 결이 보이면 충분해요"}, {"id": "I01", "scene": "I", "style": "*", "priority": 92, "feature": "rollR", "op": ">", "onset": 2.0, "off": 0.8, "mode": "BOTH", "cue": "폰 윗부분을 오른쪽으로 기울여요", "reason": "문틀 위쪽이 오른쪽으로 기울었어요", "check_cue": "문틀과 격자를 나란히 맞춰요"}, {"id": "I02", "scene": "I", "style": "*", "priority": 92, "feature": "rollL", "op": "<", "onset": -2.0, "off": -0.8, "mode": "BOTH", "cue": "폰 윗부분을 왼쪽으로 기울여요", "reason": "문틀 위쪽이 왼쪽으로 기울었어요", "check_cue": "문틀과 격자를 나란히 맞춰요"}, {"id": "F01", "scene": "F", "style": "*", "priority": 91, "feature": "shadow", "op": ">", "onset": 0.22, "off": 0.1, "mode": "BOTH", "cue": "폰 그림자가 빠지게 옆으로 옮겨요", "reason": "촬영하는 쪽의 그림자가 음식에 닿아요", "check_cue": "가장 맛있어 보이는 부분이 밝아졌는지 봐요"}, {"id": "L01", "scene": "L", "style": "*", "priority": 91, "feature": "seaR", "op": ">", "onset": 2.0, "off": 0.8, "mode": "BOTH", "cue": "폰 윗부분을 오른쪽으로 기울여요", "reason": "수평선 오른쪽이 낮아요", "check_cue": "격자와 수평선이 나란하면 멈춰요"}, {"id": "L02", "scene": "L", "style": "*", "priority": 91, "feature": "seaL", "op": "<", "onset": -2.0, "off": -0.8, "mode": "BOTH", "cue": "폰 윗부분을 왼쪽으로 기울여요", "reason": "수평선 오른쪽이 높아요", "check_cue": "격자와 수평선이 나란하면 멈춰요"}, {"id": "P04", "scene": "P", "style": "*", "priority": 91, "feature": "faceBack", "op": ">", "onset": 0.34, "off": 0.22, "mode": "BOTH", "cue": "창이 얼굴 옆에 오게 돌아 봐요", "reason": "밝은 창 때문에 표정이 묻혀요", "check_cue": "눈매가 보이고 볼의 결이 남으면 돼요"}, {"id": "I03", "scene": "I", "style": "*", "priority": 88, "feature": "converge", "op": ">", "onset": 5.0, "off": 2.0, "mode": "BOTH", "cue": "폰을 세워 문틀 양쪽을 나란히 맞춰요", "reason": "양쪽 기둥의 간격이 달라 보여요", "check_cue": "문틀 위아래 폭이 비슷해지면 돼요"}, {"id": "F02", "scene": "F", "style": "*", "priority": 87, "feature": "layer", "op": ">", "onset": 55.0, "off": 38.0, "mode": "BOTH", "cue": "폰을 케이크 옆면 높이로 내려요", "reason": "위에서는 케이크 층이 가려져요", "check_cue": "시트와 크림이 번갈아 보이면 돼요"}, {"id": "L03", "scene": "L", "style": "*", "priority": 87, "feature": "peak", "op": "<", "onset": 0.02, "off": 0.06, "mode": "BOTH", "cue": "봉우리 위에 하늘을 남겨요", "reason": "봉우리가 윗선에 닿아 보여요", "check_cue": "봉우리 위로 하늘이 이어지면 돼요"}, {"id": "F03", "scene": "F", "style": "*", "priority": 86, "feature": "spread", "op": "<", "onset": 60.0, "off": 75.0, "mode": "BOTH", "cue": "폰을 올려 한 상을 내려다봐요", "reason": "그릇의 배열이 잘 안 보여요", "check_cue": "그릇 사이에 테이블이 보이면 충분해요"}, {"id": "P05", "scene": "P", "style": "*", "priority": 85, "feature": "edgeFace", "op": "<", "onset": 0.15, "off": 0.21, "mode": "BOTH", "cue": "얼굴을 화면 안쪽에 둬요", "reason": "넓은 화면 끝에서 얼굴이 늘어날 수 있어요", "check_cue": "가장 바깥 얼굴도 모서리에서 떼어 놓아요"}, {"id": "F04", "scene": "F", "style": "*", "priority": 83, "feature": "occlude", "op": ">", "onset": 0.25, "off": 0.1, "mode": "BOTH", "cue": "앞 그릇을 옆으로 조금 옮겨요", "reason": "앞 그릇이 메인 요리를 가려요", "check_cue": "재료가 드러나는지 확인해요"}, {"id": "I04", "scene": "I", "style": "*", "priority": 81, "feature": "window", "op": ">", "onset": 0.26, "off": 0.14, "mode": "BOTH", "cue": "창이 덜 보이게 방향을 틀어요", "reason": "밝은 창에 실내가 묻혀 보여요", "check_cue": "가구 무늬가 보이는지 확인해요"}, {"id": "P06", "scene": "P", "style": "*", "priority": 80, "feature": "pole", "op": ">", "onset": 0.8, "off": 0.48, "mode": "BOTH", "cue": "옆으로 한 걸음 옮겨 봐요", "reason": "머리 뒤에 기둥이 겹쳐 보여요", "check_cue": "머리와 기둥 사이에 틈이 생기면 돼요"}, {"id": "I05", "scene": "I", "style": "*", "priority": 78, "feature": "block", "op": ">", "onset": 0.3, "off": 0.16, "mode": "BOTH", "cue": "폰을 수직으로 조금 들어 올려요", "reason": "앞 가구가 안쪽을 가려요", "check_cue": "통로나 뒤 의자가 보이면 돼요"}, {"id": "F05", "scene": "F", "style": "*", "priority": 77, "feature": "glare", "op": ">", "onset": 0.08, "off": 0.03, "mode": "BOTH", "cue": "빛 반사가 비켜가게 각도를 바꿔요", "reason": "반사된 빛이 음식의 결을 가려요", "check_cue": "작은 반짝임은 그대로 남겨요"}, {"id": "L04", "scene": "L", "style": "*", "priority": 76, "feature": "lineExit", "op": ">", "onset": 0.8, "off": 0.45, "mode": "BOTH", "cue": "길 끝이 주인공을 향하게 옮겨요", "reason": "길이 주인공을 비켜 가요", "check_cue": "길을 따라가면 주인공이 보이는지 확인해요"}, {"id": "P07", "scene": "P", "style": "N", "priority": 74, "feature": "near", "op": ">", "onset": 0.8, "off": 0.45, "mode": "BOTH", "cue": "조금 떨어져서 다시 잡아요", "reason": "아주 가까우면 얼굴 앞쪽이 강조돼요", "check_cue": "떨어진 다음 얼굴 크기를 다시 맞춰요"}, {"id": "L05", "scene": "L", "style": "*", "priority": 73, "feature": "skyY", "op": "<", "onset": 0.48, "off": 0.6, "mode": "BOTH", "cue": "폰을 위로 향해 하늘을 더 담아요", "reason": "하늘이 차지하는 자리가 작아요", "check_cue": "구름과 색 변화가 충분히 보이면 돼요"}, {"id": "L06", "scene": "L", "style": "*", "priority": 73, "feature": "landY", "op": ">", "onset": 0.52, "off": 0.4, "mode": "BOTH", "cue": "폰을 아래로 향해 앞 풍경을 넣어요", "reason": "앞 풍경이 좁게 담겼어요", "check_cue": "바위나 물길이 들어오면 확인해요"}, {"id": "I06", "scene": "I", "style": "N", "priority": 70, "feature": "stretch", "op": ">", "onset": 0.78, "off": 0.45, "mode": "BOTH", "cue": "기본 배율로 돌아가 비교해요", "reason": "가장자리의 가구가 늘어나 보여요", "check_cue": "가구 모양과 담긴 범위를 비교해 골라요"}, {"id": "F06", "scene": "F", "style": "N", "priority": 68, "feature": "props", "op": ">", "onset": 2.0, "off": 1.0, "mode": "BOTH", "cue": "시선이 가는 소품 하나를 빼요", "reason": "소품이 음식과 시선을 나눠 가져요", "check_cue": "메뉴가 먼저 눈에 들어오는지 봐요"}, {"id": "F07", "scene": "F", "style": "N", "priority": 66, "feature": "mix", "op": ">", "onset": 0.17, "off": 0.09, "mode": "BOTH", "cue": "한 가지 빛이 드는 자리로 옮겨요", "reason": "접시 양쪽에 다른 색 빛이 닿아요", "check_cue": "같은 접시의 색이 자연스럽게 이어지면 돼요"}, {"id": "F08", "scene": "F", "style": "N", "priority": 64, "feature": "rim", "op": "<", "onset": 0.017, "off": 0.045, "mode": "BOTH", "cue": "접시 테두리를 다 넣어 봐요", "reason": "접시 테두리가 화면에 걸려요", "check_cue": "접시 둘레가 한 바퀴 이어지는지 봐요"}, {"id": "I07", "scene": "I", "style": "N", "priority": 63, "feature": "ceiling", "op": ">", "onset": 0.38, "off": 0.24, "mode": "BOTH", "cue": "폰을 세운 채 높이를 조금 낮춰요", "reason": "빈 천장이 넓게 보여요", "check_cue": "천장과 바닥의 비율을 다시 봐요"}, {"id": "L07", "scene": "L", "style": "N", "priority": 63, "feature": "anchor", "op": "<", "onset": 0.035, "off": 0.065, "mode": "BOTH", "cue": "선택한 주인공을 더 크게 담아요", "reason": "고른 대상이 배경에 묻혀 보여요", "check_cue": "작게 봐도 무엇인지 읽히면 돼요"}, {"id": "I08", "scene": "I", "style": "N", "priority": 61, "feature": "axis", "op": ">", "onset": 0.08, "off": 0.03, "mode": "BOTH", "cue": "몸을 옮겨 복도 중심에 맞춰요", "reason": "복도 중심이 비켜 있어요", "check_cue": "양쪽 벽의 폭이 비슷한지 봐요"}, {"id": "L08", "scene": "L", "style": "N", "priority": 61, "feature": "junk", "op": ">", "onset": 0.78, "off": 0.43, "mode": "BOTH", "cue": "가장자리 간판을 화면 밖으로 빼요", "reason": "화면 옆 간판이 튀어 보여요", "check_cue": "원래 보려던 풍경이 먼저 들어오는지 봐요"}, {"id": "F09", "scene": "F", "style": "M", "priority": 60, "feature": "texture", "op": ">", "onset": 0.78, "off": 0.45, "mode": "BOTH", "cue": "창빛이 음식 옆에서 닿게 해요", "reason": "표면의 굴곡이 잘 안 보여요", "check_cue": "결을 따라 작은 그림자가 보이면 돼요"}, {"id": "L09", "scene": "L", "style": "M", "priority": 59, "feature": "flat", "op": ">", "onset": 0.78, "off": 0.44, "mode": "BOTH", "cue": "가까운 가지나 돌을 한쪽에 넣어요", "reason": "거리감을 보여줄 앞쪽 단서가 적어요", "check_cue": "가까운 것과 먼 것이 겹치지 않게 해요"}, {"id": "P08", "scene": "P", "style": "M", "priority": 59, "feature": "lookGap", "op": "<", "onset": 0.2, "off": 0.3, "mode": "BOTH", "cue": "바라보는 쪽을 더 담아요", "reason": "시선 앞이 답답해 보여요", "check_cue": "어디를 보는지 짐작할 여백을 남겨요"}, {"id": "L10", "scene": "L", "style": "M", "priority": 58, "feature": "mirror", "op": ">", "onset": 0.11, "off": 0.04, "mode": "BOTH", "cue": "반영의 경계를 중앙에 맞춰 봐요", "reason": "위아래 반영의 크기가 달라요", "check_cue": "경계 양쪽의 무게가 비슷한지 봐요"}, {"id": "P09", "scene": "P", "style": "N", "priority": 58, "feature": "faceH", "op": "<", "onset": 0.14, "off": 0.2, "mode": "BOTH", "cue": "얼굴이 더 크게 보이게 담아요", "reason": "표정을 알아보기 어려운 크기예요", "check_cue": "눈과 입의 표정이 읽히면 돼요"}, {"id": "I09", "scene": "I", "style": "M", "priority": 57, "feature": "lamp", "op": "<", "onset": 0.025, "off": 0.06, "mode": "BOTH", "cue": "조명 갓 주변에 여백을 줘요", "reason": "조명 갓이 화면에 걸려요", "check_cue": "조명 둘레에 작은 틈이 보이면 돼요"}, {"id": "F10", "scene": "F", "style": "M", "priority": 56, "feature": "story", "op": ">", "onset": 0.8, "off": 0.4, "mode": "BOTH", "cue": "컵 하나만 뒤에 남겨 봐요", "reason": "카페의 분위기를 보여줄 단서가 적어요", "check_cue": "컵이 음식을 가리지 않으면 돼요"}, {"id": "I10", "scene": "I", "style": "M", "priority": 55, "feature": "path", "op": ">", "onset": 0.8, "off": 0.45, "mode": "BOTH", "cue": "문 너머가 보이게 옆으로 옮겨요", "reason": "문 뒤 공간이 가려져 있어요", "check_cue": "문과 안쪽 공간이 함께 보이면 돼요"}, {"id": "C04", "scene": "C", "style": "N", "priority": 54, "feature": "rival", "op": ">", "onset": 0.5, "off": 0.3, "mode": "BOTH", "cue": "가장자리의 밝은 물건을 빼 봐요", "reason": "화면 끝이 먼저 눈에 들어와요", "check_cue": "작게 봐도 주인공이 먼저 보이면 돼요"}, {"id": "P10", "scene": "P", "style": "M", "priority": 52, "feature": "place", "op": "<", "onset": 0.14, "off": 0.23, "mode": "BOTH", "cue": "장소가 보이게 조금 넓혀요", "reason": "장소를 알아볼 단서가 적어요", "check_cue": "기억하고 싶은 배경 하나가 보이면 돼요"}];
-
-    function evaluateRules(scene, style, mode, values, activeId) {
-      if (!['P', 'F', 'L', 'I'].includes(scene)) return [];
-      if (!['M', 'N'].includes(style)) return [];
-      if (!['POST', 'LIVE'].includes(mode)) return [];
-      const found = [];
-      for (let i = 0; i < COACH_RULES.length; i++) {
-        const r = COACH_RULES[i];
-        if (r.scene !== 'C' && r.scene !== scene) continue;
-        if (r.style !== '*' && r.style !== style) continue;
-        if (r.mode !== 'BOTH' && r.mode !== mode) continue;
-        const pair = values[r.feature];
-        if (!pair || pair.length !== 2) continue;
-        const x = pair[0], c = pair[1];
-        if (!Number.isFinite(x) || !Number.isFinite(c) || c < 0.8 || c > 1.0) continue;
-        const thresh = (r.id === activeId) ? r.off : r.onset;
-        const hit = r.op === '>' ? (x > thresh) : (x < thresh);
-        if (hit) found.push(r);
-      }
-      return found;
-    }
-
-    function pickTopRule(scene, style, mode, values, activeId) {
-      const hits = evaluateRules(scene, style, mode, values, activeId);
-      return hits.length > 0 ? hits[0] : null;
-    }
-
-    // =========================================================================
     // 2. HUMAN-FRIENDLY PRESETS (Zero jargon — plain body & phone posture cues)
     // =========================================================================
     const PRESETS = [
@@ -986,9 +955,7 @@
         handPoseSub: '내 눈높이에서 내려찍지 말고 여자친구 눈과 같은 높이에 맞추세요.',
         tiltWord: '벽처럼 똑바로 세움',
         heightZone: 'TABLE_ELBOW',
-        zoomLabel: '1.5x 권장',
         seatLabel: '내가 창문 쪽에 앉아 빛이 얼굴 앞·옆으로 들게',
-        foldShort: '폴드8을 펼쳐 [커버 화면 미리보기]를 켜세요',
         conclusion: '폰을 벽처럼 똑바로 세우면 얼굴과 상반신 비율이 자연스러워요.'
       },
       {
@@ -1002,9 +969,7 @@
         handPoseSub: '위에서 내려찍으면 다리가 짧아 보여요. 배꼽 높이에서 정면을 바라보세요.',
         tiltWord: '배꼽 높이 · 똑바로 세움',
         heightZone: 'NAVEL',
-        zoomLabel: '1.5x ~ 2x 권장',
         seatLabel: '얼굴에 그림자 없는 밝은 그늘·창빛 방향',
-        foldShort: '신발 끝을 화면 맨 아래선에 딱 맞추세요',
         conclusion: '배꼽 높이에서 폰을 수직으로 세우면 다리가 길고 자연스럽게 나와요.'
       },
       {
@@ -1018,9 +983,7 @@
         handPoseSub: '너무 낮추면 뒤쪽 배경이 섞이고, 너무 세우면 음식 입체감이 죽어요.',
         tiltWord: '절반 비스듬히 숙임',
         heightZone: 'CHEST_45',
-        zoomLabel: '1.5x 권장',
         seatLabel: '창빛이 음식 옆(9시·3시)에서 들어오게',
-        foldShort: '1.5x로 당기면 그릇이 동그랗고 먹음직스럽게 나와요',
         conclusion: '가슴 앞에서 45°로 비스듬히 찍으면 음식만 깔끔하게 돋보여요.'
       },
       {
@@ -1034,9 +997,7 @@
         handPoseSub: '폰 그림자가 음식에 닿지 않게 반 걸음만 옆으로 비껴서 1.5x로 찍으세요.',
         tiltWord: '바닥과 나란히 평평하게',
         heightZone: 'HIGH_FLAT',
-        zoomLabel: '1.5x 권장',
         seatLabel: '조명 바로 아래를 살짝 피해 폰 그림자 없애기',
-        foldShort: '카메라 화면 중앙 십자선 두 개가 겹칠 때 누르세요',
         conclusion: '바닥과 나란히 내려다봐야 앞 그릇이 뒷 그릇을 가리지 않아요.'
       },
       {
@@ -1050,9 +1011,7 @@
         handPoseSub: '위에서 찍으면 케이크 층이 안 보여요. 디저트와 눈높이를 맞추세요.',
         tiltWord: '테이블 높이 · 똑바로 세움',
         heightZone: 'LOW_SIDE',
-        zoomLabel: '1.5x ~ 2x 권장',
         seatLabel: '옆 창빛으로 크림과 시트 결 살리기',
-        foldShort: '폴드8을 반쯤 접어(플렉스 모드) 테이블에 세워 찍으세요',
         conclusion: '테이블 높이에서 옆면을 세워 찍으면 케이크 층이 선명하게 살아나요.'
       },
       {
@@ -1066,15 +1025,13 @@
         handPoseSub: '하늘이 예쁘면 수평선을 아래 1/3에, 앞 풍경이 예쁘면 위 1/3에 두세요.',
         tiltWord: '수평 반듯하게 세움',
         heightZone: 'CHEST_UP',
-        zoomLabel: '1x ~ 1.5x 권장',
         seatLabel: '해가 등 뒤나 옆 45°에 있을 때 색감이 선명해요',
-        foldShort: '가장자리 잡다한 배경은 1.5x로 덜어내세요',
         conclusion: '좌우 수평만 반듯하게 맞춰도 야외 풍경이 훨씬 안정적으로 보여요.'
       },
       {
         id: 'INDOOR',
-        shortLabel: '실내',
-        label: '실내 · 카페 공간',
+        shortLabel: '실내·소품',
+        label: '실내 · 소품',
         scene: 'I',
         targetPitch: 90,
         tol: 6,
@@ -1082,9 +1039,7 @@
         handPoseSub: '폰을 조금만 숙이거나 올려도 문틀과 기둥이 사다리꼴로 기울어 보여요.',
         tiltWord: '완전 수직 세움',
         heightZone: 'CHEST_UP',
-        zoomLabel: '1x ~ 1.5x 권장',
         seatLabel: '밝은 창문을 정면으로 마주 보지 않게 살짝 틀기',
-        foldShort: '카메라 격자 세로선과 실내 기둥을 나란히 맞추세요',
         conclusion: '폰을 수직으로 똑바로 세우면 실내 벽과 문틀이 곧게 담겨요.'
       }
     ];
@@ -1095,8 +1050,8 @@
     let activeTab = 'learn';
     let tabScrollY = { learn: 0, coach: 0, angle: 0 };
     let learnScene = 'HALF_PORTRAIT';
-    let learnTopic = 'focus';
-    let checkTopic = 'focus';
+    let learnTopic = 'bg';
+    let checkTopic = 'bg';
     let checkAnswers = {}; // 점검 항목별 'good' | 'bad'
     const TOPIC_IDS = Object.keys(LESSON_TOPICS);
     let themeChoice = 'auto';
@@ -1250,7 +1205,7 @@
     }
     function setLearnScene(id) {
       learnScene = id;
-      learnTopic = 'focus';
+      learnTopic = 'bg';
       renderLearn();
       syncDockButton();
     }
@@ -1289,7 +1244,7 @@
     }
     function restartCheck() {
       checkAnswers = {};
-      checkTopic = 'focus';
+      checkTopic = 'bg';
       renderCheck();
     }
     function backCheck() {
@@ -1299,14 +1254,39 @@
       delete checkAnswers[checkTopic];
       renderCheck();
     }
+    // 음식은 당겨도 뒤가 그대로 남아서 범위를 보여주지 않는다
+    function showsFrame() {
+      return checkAnswers.bg === 'bad' && report.appliedPreset.scene !== 'F';
+    }
+    // 배경이 좋은지는 앱이 재지 못한다. 직접 고른 답이 있을 때만 당길 범위를 보여준다.
+    function syncBackgroundAdvice() {
+      const p = report.appliedPreset, a = checkAnswers.bg, bad = a === 'bad';
+      const title = { bad: '배경부터 바꿔요', good: '지금 거리가 좋아요' }[a] || '주인공 말고 배경을 보세요';
+      const lead = bad ? (p.scene === 'F' ? '당기기보다 폰을 더 높이 드는 게 먼저예요.' : '당기기보다 자리를 옮기는 게 먼저예요.')
+        : a ? '더 당기지 않아도 돼요. 공간이 보이는 넓이를 그대로 두세요.'
+        : '뒤와 앞에 눈에 띄는 것이 있나요? 아래 그림에서 비슷한 쪽을 골라요.';
+      document.getElementById('coachHeroTitle').textContent = title;
+      document.getElementById('coachHeroLead').textContent = lead;
+      const frame = showsFrame();
+      ['viewBtns', 'saveCropBtn'].forEach(id => document.getElementById(id).classList.toggle('hidden', !frame));
+      document.getElementById('bgCard').classList.toggle('hidden', !bad);
+      if (!frame) displayMode = 'overlay';
+      const first = { F: '폰을 더 높이 들어 테이블만 배경으로 남겨요.', L: '옆으로 몇 걸음 옮겨 주인공 뒤를 하늘이나 바다로 비워요.' }[p.scene] || '옆으로 옮기거나 방향을 돌려 빈 벽을 뒤에 둬요.';
+      document.getElementById('bgSteps').innerHTML = `<li>${first}</li><li>앞과 옆에서 눈에 띄는 물건을 치워요.</li><li>${frame ? '그래도 복잡하면 사진 위 파란 선까지만 당겨요.' : '그래도 복잡하면 폰을 가까이 가져가 접시를 크게 담아요.'}</li>`;
+      document.getElementById('issueList').innerHTML = (frame ? report.issues : []).map((iss, i) =>
+        `<li class="issue-pill-item"><strong>! 정리 ${i + 1}:</strong> ${iss.label}</li>`).join('');
+      syncDisplayModeButtons();
+      renderCanvas();
+    }
     function renderCheck() {
+      syncBackgroundAdvice();
       const box = document.getElementById('checkCard');
       const id = report.appliedPreset.id, list = checkTopics();
       if (checkTopic !== 'done' && !list.includes(checkTopic)) checkTopic = list.find(t => !checkAnswers[t]) || 'done';
       if (checkTopic === 'done' && list.some(t => !checkAnswers[t])) checkTopic = list.find(t => !checkAnswers[t]);
       if (checkTopic === 'done') {
-        // 빛과 각도는 찍은 뒤에 되돌릴 수 없으니 먼저 고친다
-        const fix = ['light', 'angle', 'focus', 'place', 'mood'].find(t => list.includes(t) && checkAnswers[t] === 'bad');
+        // 항목 순서가 곧 고치는 순서다: 배경, 빛, 각도, 위치, 감성
+        const fix = list.find(t => checkAnswers[t] === 'bad');
         const again = '<button type="button" class="btn-secondary" style="width:100%;margin-top:0.75rem;" onclick="restartCheck()">처음부터 다시 비교하기</button>';
         if (!fix) {
           box.innerHTML = `<h2 class="card-h2">네 가지가 모두 좋은 쪽이에요 ✓</h2><p class="card-desc">지금 찍은 방법을 그대로 기억하세요. 다음에는 감성 그림을 하나 따라 해 보세요.</p>${again}`.replace('네 가지가', list.length === 5 ? '다섯 가지가' : '네 가지가');
@@ -1424,7 +1404,7 @@
         nativeFaceCache = await tryNativeFaceDetect(img);
         requestedPresetId = null;
         checkAnswers = {};
-        checkTopic = 'focus';
+        checkTopic = 'bg';
         displayMode = 'overlay';
         syncDisplayModeButtons();
         requestAnimationFrame(() => {
@@ -1498,7 +1478,7 @@
     function onQuickCategoryClick(presetId) {
       requestedPresetId = presetId;
       checkAnswers = {};
-      checkTopic = 'focus';
+      checkTopic = 'bg';
       if (loadedImg) runAutoAnalysis();
     }
 
@@ -1521,7 +1501,8 @@
 
       const hint = document.getElementById('stageHint');
       if (displayMode === 'overlay') {
-        hint.textContent = '파란 선까지 더 다가가 보세요. 주황 점선은 시선을 뺏는 가장자리예요.';
+        hint.textContent = report && showsFrame()
+          ? '파란 선은 자리를 못 바꿀 때 당길 범위예요. 주황 점선은 눈에 띄는 가장자리예요.' : '찍은 사진 그대로예요.';
       } else if (displayMode === 'compare') {
         hint.textContent = '가운데 손잡이를 좌우로 끌어 원본과 비교하세요.';
       } else if (displayMode === 'before') {
@@ -1583,42 +1564,15 @@
       }
       const ceilingRatio = blankRows / ah;
 
-      // 2) Dominant vertical & horizontal line tilt
-      let leftAng = 0, leftW = 0, rightAng = 0, rightW = 0, horizSin = 0, horizCos = 0, horizW = 0, vertCnt = 0;
+      // 2) 세로선 양 (실내 사진인지 고를 때만 쓴다)
+      let vertCnt = 0;
       for (let y = 2; y < ah - 2; y++) {
         for (let x = 2; x < aw - 2; x++) {
           const i = y * aw + x;
-          const gx = luma[i + 1] - luma[i - 1];
-          const gy = luma[i + aw] - luma[i - aw];
-          const mag = Math.hypot(gx, gy);
-          if (mag < 0.12) continue;
-          if (Math.abs(gx) > Math.abs(gy) * 2.3) {
-            let tdx = -gy, tdy = gx;
-            if (tdy < 0) { tdx = -tdx; tdy = -tdy; }
-            const deg = Math.atan2(-tdx, tdy) * 180 / Math.PI;
-            if (Math.abs(deg) <= 15) {
-              vertCnt++;
-              if (x < aw * 0.45) { leftAng += deg * mag; leftW += mag; }
-              else if (x > aw * 0.55) { rightAng += deg * mag; rightW += mag; }
-            }
-          } else if (Math.abs(gy) > Math.abs(gx) * 2.3 && y > ah * 0.15 && y < ah * 0.85) {
-            let tdx = -gy, tdy = gx;
-            if (tdy < 0) { tdx = -tdx; tdy = -tdy; }
-            const deg = Math.atan2(tdy, tdx) * 180 / Math.PI;
-            if (Math.abs(deg) <= 15) {
-              const rad = deg * Math.PI / 180;
-              horizSin += Math.sin(rad) * mag;
-              horizCos += Math.cos(rad) * mag;
-              horizW += mag;
-            }
-          }
+          const gx = luma[i + 1] - luma[i - 1], gy = luma[i + aw] - luma[i - aw];
+          if (Math.hypot(gx, gy) >= 0.12 && Math.abs(gy) <= Math.abs(gx) * Math.tan(15 * Math.PI / 180)) vertCnt++;
         }
       }
-      const hasBothVert = leftW > 8 && rightW > 8;
-      const rollDeg = hasBothVert
-        ? ((leftAng / leftW) + (rightAng / rightW)) * 0.5
-        : (horizW > 12 ? Math.atan2(horizSin, horizCos) * 180 / Math.PI : 0);
-      const convergeDeg = hasBothVert ? Math.abs((leftAng / leftW) - (rightAng / rightW)) : 0;
 
       // 3) Center salient region
       let meanL = 0;
@@ -1782,7 +1736,6 @@
         autoId = (tableSmoothRatio > 0.35 || foodColorRatio > 0.07) ? 'FOOD_SINGLE' : 'INDOOR';
       }
 
-      const autoPreset = PRESETS.find(p => p.id === autoId) || PRESETS[0];
       const appliedPreset = PRESETS.find(p => p.id === (requestedPresetId || autoId)) || PRESETS[0];
 
       PRESETS.forEach(p => {
@@ -1891,7 +1844,7 @@
       const isBacklit = (winCnt > aw * ah * 0.05) && (winContrast > 0.35) && subjMean < 0.52;
       const glareRatio = subjCnt > 0 ? glareCnt / subjCnt : 0;
 
-      let lightInfo;
+      let lightInfo = null;
       if (isBacklit) {
         const steps = currentStyle === 'M' ? 1 : 2;
         lightInfo = {
@@ -1912,22 +1865,6 @@
             : '폰이나 몸이 빛을 가리는지 먼저 보세요. 그래도 어두우면 음식을 누르고 ☀️를 오른쪽으로 밀어요.',
           evSteps: shiny ? -1 : 1
         };
-      } else if (currentStyle === 'M') {
-        const step = glareRatio > 0.04 ? -1 : 0;
-        lightInfo = {
-          mode: 'MOOD',
-          oneLine: step < 0 ? '감성 톤을 위해 주인공 터치 후 ☀️ 왼쪽 -1칸' : '창빛이 옆 45°에서 들어오게 두고 ☀️ 기본 0 유지',
-          subLine: '빛이 옆에서 비스듬히 들어오면 부드러운 그림자 입체감이 살아납니다.',
-          evSteps: step
-        };
-      } else {
-        const step = subjMean < 0.44 ? 1 : 0;
-        lightInfo = {
-          mode: step > 0 ? 'DIM' : 'GOOD',
-          oneLine: step > 0 ? '실내가 살짝 어두워요 · 주인공 터치 후 ☀️ 오른쪽 +1칸' : '빛 방향이 좋아요 · 주인공만 콕 터치하고 ☀️ 기본 0 유지',
-          subLine: '창문을 등지지 않고 정면이나 옆 45° 자연광을 받는 지금 방향이 가장 맑게 나옵니다.',
-          evSteps: step
-        };
       }
 
       // 8) Recommended Okabe-Ito Blue 1.5x Frame
@@ -1937,84 +1874,38 @@
         const top = Math.min(1 - cropS, Math.max(0.02, subjectBox.bottom - cropS * 0.95));
         const left = Math.min(1 - cropS, Math.max(0.02, anchorX - cropS * 0.5));
         recCrop = { left, top, right: left + cropS, bottom: top + cropS };
-        frameTag = '✓ 여기까지 다가가기';
+        frameTag = '자리를 못 바꾸면 여기까지';
       } else if (appliedPreset.id === 'HALF_PORTRAIT') {
         const cropS = issues.length > 0 ? 0.68 : 0.82;
         const moodOff = currentStyle === 'M' ? 0.04 : 0;
         const top = Math.min(1 - cropS, Math.max(0.02, anchorY - cropS * 0.34));
         const left = Math.min(1 - cropS, Math.max(0.02, anchorX - cropS * 0.5 + moodOff));
         recCrop = { left, top, right: left + cropS, bottom: top + cropS };
-        frameTag = '✓ 여기까지 다가가기';
+        frameTag = '자리를 못 바꾸면 여기까지';
       } else if (appliedPreset.scene === 'F') {
         const cropS = 0.70;
         const top = Math.min(1 - cropS, Math.max(0.10, scy - cropS * 0.52));
         const left = Math.min(1 - cropS, Math.max(0.02, scx - cropS * 0.50));
         recCrop = { left, top, right: left + cropS, bottom: top + cropS };
-        frameTag = '✓ 여기까지 다가가기';
+        frameTag = '자리를 못 바꾸면 여기까지';
       } else {
         const cropS = issues.length > 0 ? 0.78 : 0.90;
         const top = ceilingRatio > 0.28 ? Math.min(1 - cropS, 0.15) : (1 - cropS) * 0.5;
         const left = (1 - cropS) * 0.5;
         recCrop = { left, top, right: left + cropS, bottom: top + cropS };
-        frameTag = '✓ 여기까지 다가가기';
-      }
-
-      // 9) Posture diagnosis & coach.sqlite 44-rule match
-      const foodTooLow = (appliedPreset.id === 'FOOD_SINGLE' && scy > 0.54);
-
-      const signalValues = {
-        rollR: [rollDeg, hasBothVert || horizW > 12 ? 0.92 : 0.5],
-        rollL: [rollDeg, hasBothVert || horizW > 12 ? 0.92 : 0.5],
-        seaR: [rollDeg, horizW > 12 ? 0.90 : 0.5],
-        seaL: [rollDeg, horizW > 12 ? 0.90 : 0.5],
-        converge: [convergeDeg, hasBothVert ? 0.90 : 0.5],
-        ceiling: [ceilingRatio, 0.92],
-        faceBack: [isBacklit ? Math.max(0.38, winContrast) : 0.10, 0.92],
-        window: [isBacklit ? (winCnt / (aw * ah)) : 0.05, 0.90],
-        glare: [glareRatio, 0.90],
-        rival: [issues.length > 0 ? 0.72 : 0.15, 0.90],
-        faceH: [faceForSubject ? faceForSubject.h : 0.22, faceForSubject && appliedPreset.id === 'HALF_PORTRAIT' ? 0.88 : 0.5],
-        lookGap: [faceForSubject ? Math.min(faceForSubject.left, 1 - faceForSubject.right) : 0.28, faceForSubject ? 0.86 : 0.5],
-        layer: [appliedPreset.id === 'FOOD_LAYER' && foodTooLow ? 62 : 25, appliedPreset.id === 'FOOD_LAYER' ? 0.86 : 0.5],
-        spread: [appliedPreset.id === 'FOOD_SPREAD' ? 48 : 80, appliedPreset.id === 'FOOD_SPREAD' ? 0.86 : 0.5],
-        texture: [currentStyle === 'M' && appliedPreset.scene === 'F' ? 0.85 : 0.2, 0.88],
-        place: [currentStyle === 'M' && appliedPreset.scene === 'P' && issues.length === 0 ? 0.18 : 0.30, 0.86]
-      };
-
-      const matchedRule = pickTopRule(appliedPreset.scene, currentStyle, 'POST', signalValues, null) || {
-        id: 'C04',
-        reason: '주인공 중심으로 여백을 정리하면 더 깔끔해져요',
-        cue: '1.5x 배율로 주인공이 먼저 보이게 담아 봐요',
-        check_cue: '작게 봐도 주인공이 가장 먼저 보이면 충분해요'
-      };
-
-      let heroLead;
-      if (isBacklit) {
-        heroLead = `뒤쪽이 주인공보다 훨씬 밝아요. 자리를 바꾸는 게 먼저예요.`;
-      } else if (Math.abs(rollDeg) >= 2.0) {
-        heroLead = `사진이 살짝 기울어 보여요. 다음에는 격자에 맞춰 찍어 보세요.`;
-      } else if (issues.length > 0) {
-        heroLead = `가장자리가 시선을 뺏어요. 파란 선 안만 남도록 더 다가가 보세요.`;
-      } else {
-        heroLead = `가장자리가 깔끔해요. 아래 그림과 비교해 다음에 바꿀 것을 찾아보세요.`;
+        frameTag = '자리를 못 바꾸면 여기까지';
       }
 
       report = {
-        autoPreset,
         appliedPreset,
         style: currentStyle,
         recCrop,
         frameTag,
         issues,
-        lightInfo,
-        matchedRule,
-        heroLead,
-        rollDeg,
-        zoomIn: 1 / (recCrop.right - recCrop.left)
+        lightInfo
       };
 
       renderResultsDom();
-      renderCanvas();
     }
 
     // =========================================================================
@@ -2031,9 +1922,8 @@
       c.height = ch;
       const ctx = c.getContext('2d');
 
-      if (displayMode === 'before') {
+      if (displayMode === 'before' || !showsFrame()) {
         ctx.drawImage(loadedImg, 0, 0, cw, ch);
-        drawCanvasPill(ctx, 12, 12, '원본 사진', '#181c22', '#ffffff');
         return;
       }
 
@@ -2268,27 +2158,8 @@
       const p = report.appliedPreset;
       const isFood = p.scene === 'F';
       document.getElementById('coachKicker').textContent = `${p.label} · 종류가 다르면 사진 아래에서 바꾸세요`;
-      document.getElementById('coachHeroTitle').textContent = `${report.zoomIn.toFixed(1)}배 더 가까이`;
-      document.getElementById('coachHeroLead').textContent = report.heroLead;
-
-      // Card 1: Framing & Honest Issues
-      document.getElementById('ruleCardTitle').textContent = report.matchedRule.cue;
-      document.getElementById('ruleCardBody').textContent =
-        `${report.matchedRule.reason}.`;
-
-      const il = document.getElementById('issueList');
-      if (report.issues.length > 0) {
-        il.innerHTML = report.issues.map((iss, idx) =>
-          `<li class="issue-pill-item"><strong>! 정리 ${idx + 1}:</strong> ${iss.label}</li>`
-        ).join('');
-      } else {
-        il.innerHTML = `<li class="clean-pill-item"><strong>✓ 가장자리 깔끔:</strong> 시선을 뺏는 곳이 없어요.</li>`;
-      }
-      document.getElementById('ruleCheckNote').textContent =
-        report.matchedRule.check_cue;
-
       // 밝기는 사진에서 실제로 잰 문제가 있을 때만 말한다
-      const measured = ['BACKLIT', 'GLARE', 'DARK_FOOD'].includes(report.lightInfo.mode);
+      const measured = Boolean(report.lightInfo);
       document.getElementById('lightAlertCard').classList.toggle('hidden', !measured);
       if (measured) {
         document.getElementById('lightOneLine').textContent = report.lightInfo.oneLine;
