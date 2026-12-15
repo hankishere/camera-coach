@@ -304,10 +304,12 @@
       align-items: start;
     }
 
-    @media (min-width: 48rem) {
-      .photo-layout.has-photo {
-        grid-template-columns: minmax(min(18rem, 48%), 26rem) minmax(0, 1fr);
-      }
+    /* 글자를 키우면 rem도 커져서 저절로 한 줄로 바뀐다 */
+    .photo-layout.has-photo {
+      grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+    }
+    .photo-layout > * { min-width: 0; }
+    @media (min-width: 48rem) and (min-height: 60rem) {
       .photo-col-sticky {
         position: sticky;
         top: 4.75rem;
@@ -348,12 +350,6 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.5rem;
       margin-top: 0.75rem;
-    }
-
-    @media (min-width: 28rem) {
-      .view-btn-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
     }
 
     .quick-cat-grid {
@@ -470,33 +466,6 @@
       margin-bottom: 0;
     }
 
-    .issue-pill-list {
-      list-style: none;
-      margin: 0.75rem 0 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    .issue-pill-item {
-      padding: 0.625rem 0.75rem;
-      border-radius: 0.625rem;
-      background: var(--warn-soft);
-      color: var(--ink);
-      border-left: 4px solid var(--warn-stroke);
-      font-size: var(--fs-body);
-    }
-
-    .clean-pill-item {
-      padding: 0.625rem 0.75rem;
-      border-radius: 0.625rem;
-      background: var(--accent-soft);
-      color: var(--ink);
-      border-left: 4px solid var(--accent);
-      font-size: var(--fs-body);
-    }
-
     /* Visual Action Callout Box for Instant 2-Second Comprehension */
     .action-callout {
       padding: 0.875rem 1rem;
@@ -543,6 +512,9 @@
     .dual-visual .diagram-box {
       margin: 0;
     }
+
+    /* 위 머리줄과 아래 고정 버튼에 가리지 않게 */
+    #checkCard, #stageFrame { scroll-margin: 6.5rem 0 9.5rem; }
 
     .topic-row {
       display: grid;
@@ -725,6 +697,16 @@
       font-size: 1.125rem;
       line-height: 1.1;
     }
+
+    /* 접은 폰을 눕혔을 때: 아래 막대를 한 줄로 줄여 사진을 더 보이게 */
+    @media (max-height: 30rem) and (min-width: 36rem) {
+      .topbar { position: static; }
+      .dock-inner { max-width: none; display: flex; gap: 0.75rem; align-items: center; }
+      .dock-inner .btn-primary { flex: 1 1 14rem; width: auto; }
+      .dock-inner .tab-bar { flex: 1 1 22rem; margin: 0; }
+      .tab-icon { display: none; }
+      #coachCanvas { max-height: 70dvh; }
+    }
   </style>
 </head>
 <body>
@@ -793,7 +775,7 @@
       <div id="coachEmptyCard" class="card">
         <h2 class="card-h2">아직 선택한 사진이 없어요</h2>
         <ol class="step-list">
-          <li>주인공 말고 뒤와 앞에 무엇이 있는지 먼저 봐요.</li>
+          <li>무엇을 찍었는지 고르고, 주인공 말고 배경부터 봐요.</li>
           <li>배경, 빛, 각도, 위치 그림에서 내 사진과 비슷한 쪽을 골라요.</li>
           <li>다음 한 장에서 바꿀 것 하나만 기억해요.</li>
         </ol>
@@ -812,7 +794,7 @@
       <div id="coachErrorCard" class="card error-card hidden" role="alert">
         <h2 class="card-h2">사진을 불러오지 못했어요</h2>
         <p id="coachErrorMsg" class="card-desc">지원하지 않는 파일 형식이거나 읽기 권한이 만료되었어요.</p>
-        <p class="sub-note">해결 방법: 갤러리에서 JPG·PNG·HEIC 사진 파일을 다시 골라 주세요. 고른 분위기 설정은 유지됩니다.</p>
+        <p class="sub-note">해결 방법: 갤러리에서 JPG나 PNG 사진을 골라 주세요. 고효율(HEIF)로 저장한 사진은 브라우저에서 열리지 않을 수 있어요.</p>
         <div style="margin-top:1rem;">
           <button type="button" class="btn-secondary" onclick="triggerFilePicker()">다른 사진 다시 고르기</button>
         </div>
@@ -822,6 +804,10 @@
       <div id="coachResultLayout" class="photo-layout hidden">
         <div class="photo-col-sticky">
           <div class="card">
+            <div class="field-group" style="margin:0 0 1rem;">
+              <span class="field-label" id="quickCatLabel">사진 종류</span>
+              <div id="quickCatStrip" class="quick-cat-grid" role="group" aria-labelledby="quickCatLabel"></div>
+            </div>
             <div id="stageFrame" class="stage-frame">
               <canvas id="coachCanvas" width="600" height="450"></canvas>
             </div>
@@ -834,13 +820,7 @@
               <button type="button" id="viewBtnAfter" class="btn-secondary" aria-pressed="false" onclick="setDisplayMode('after')">이렇게 담으면</button>
             </div>
 
-            <!-- 1-Tap Visible Category Correction right under photo -->
-            <div class="field-group">
-              <span class="field-label" id="quickCatLabel">사진 종류 (다르면 한 번 눌러 바꾸세요)</span>
-              <div id="quickCatStrip" class="quick-cat-grid" role="group" aria-labelledby="quickCatLabel"></div>
-            </div>
-
-            <div class="field-group">
+            <div id="styleGroup" class="field-group">
               <span class="field-label" id="styleGroupLabel">원하는 사진 분위기</span>
               <div class="seg-2" role="group" aria-labelledby="styleGroupLabel">
                 <button type="button" id="styleBtnN" class="btn-secondary" aria-pressed="true" onclick="setStyle('N')">자연스러운 사진</button>
@@ -861,7 +841,7 @@
           <div class="card hidden" id="bgCard">
             <h2 class="card-h2">배경은 이 순서로 바꿔요</h2>
             <ol id="bgSteps" class="step-list"></ol>
-            <ul id="issueList" class="issue-pill-list"></ul>
+            <button id="pickSubjectBtn" type="button" class="btn-secondary" style="width:100%;margin-top:0.75rem;" onclick="document.getElementById('stageFrame').scrollIntoView({ block: 'center' })">사진에서 주인공 고르기</button>
           </div>
 
           <div class="card" id="lightAlertCard">
@@ -1057,7 +1037,7 @@
     let themeChoice = 'auto';
 
     let loadedImg = null;
-    let nativeFaceCache = null; // null or {left,top,right,bottom,h,cx,cy}
+    let subjectTap = null; // 사용자가 사진에서 누른 주인공 자리 {x, y} (0~1)
     let lastClosedBackup = null;
     let undoTimer = null;
 
@@ -1255,8 +1235,11 @@
       renderCheck();
     }
     // 음식은 당겨도 뒤가 그대로 남아서 범위를 보여주지 않는다
+    function canPickSubject() {
+      return Boolean(report && report.appliedPreset) && checkAnswers.bg === 'bad' && report.appliedPreset.scene !== 'F';
+    }
     function showsFrame() {
-      return checkAnswers.bg === 'bad' && report.appliedPreset.scene !== 'F';
+      return canPickSubject() && Boolean(report.recCrop);
     }
     // 배경이 좋은지는 앱이 재지 못한다. 직접 고른 답이 있을 때만 당길 범위를 보여준다.
     function syncBackgroundAdvice() {
@@ -1267,14 +1250,14 @@
         : '뒤와 앞에 눈에 띄는 것이 있나요? 아래 그림에서 비슷한 쪽을 골라요.';
       document.getElementById('coachHeroTitle').textContent = title;
       document.getElementById('coachHeroLead').textContent = lead;
-      const frame = showsFrame();
+      const frame = showsFrame(), pick = canPickSubject();
       ['viewBtns', 'saveCropBtn'].forEach(id => document.getElementById(id).classList.toggle('hidden', !frame));
       document.getElementById('bgCard').classList.toggle('hidden', !bad);
       if (!frame) displayMode = 'overlay';
       const first = { F: '폰을 더 높이 들어 테이블만 배경으로 남겨요.', L: '옆으로 몇 걸음 옮겨 주인공 뒤를 하늘이나 바다로 비워요.' }[p.scene] || '옆으로 옮기거나 방향을 돌려 빈 벽을 뒤에 둬요.';
-      document.getElementById('bgSteps').innerHTML = `<li>${first}</li><li>앞과 옆에서 눈에 띄는 물건을 치워요.</li><li>${frame ? '그래도 복잡하면 사진 위 파란 선까지만 당겨요.' : '그래도 복잡하면 폰을 가까이 가져가 접시를 크게 담아요.'}</li>`;
-      document.getElementById('issueList').innerHTML = (frame ? report.issues : []).map((iss, i) =>
-        `<li class="issue-pill-item"><strong>! 정리 ${i + 1}:</strong> ${iss.label}</li>`).join('');
+      document.getElementById('bgSteps').innerHTML = `<li>${first}</li><li>앞과 옆에서 눈에 띄는 물건을 치워요.</li><li>${pick ? '그래도 복잡할 때만 당겨요. 사진에서 주인공을 누르면 당길 범위를 보여줘요.' : '그래도 복잡하면 폰을 가까이 가져가 접시를 크게 담아요.'}</li>`;
+      document.getElementById('pickSubjectBtn').classList.toggle('hidden', !pick);
+      syncLightHelp();
       syncDisplayModeButtons();
       renderCanvas();
     }
@@ -1339,39 +1322,6 @@
       syncDockButton();
     }
 
-    async function tryNativeFaceDetect(img) {
-      if (typeof window.FaceDetector !== 'function') return null;
-      try {
-        const fd = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 3 });
-        const faces = await fd.detect(img);
-        if (!faces || faces.length === 0) return null;
-        const iw = img.naturalWidth || img.width;
-        const ih = img.naturalHeight || img.height;
-        let best = null;
-        faces.forEach(f => {
-          const b = f.boundingBox;
-          const area = b.width * b.height;
-          if (!best || area > best.area) {
-            best = {
-              area,
-              left: Math.max(0, b.x / iw),
-              top: Math.max(0, b.y / ih),
-              right: Math.min(1, (b.x + b.width) / iw),
-              bottom: Math.min(1, (b.y + b.height) / ih),
-              h: b.height / ih,
-              cx: (b.x + b.width * 0.5) / iw,
-              cy: (b.y + b.height * 0.5) / ih,
-              sk: 1.0,
-              isNative: true
-            };
-          }
-        });
-        return best;
-      } catch (_) {
-        return null;
-      }
-    }
-
     function handleFileSelect(e) {
       const file = e.target.files && e.target.files[0];
       e.target.value = '';
@@ -1381,7 +1331,7 @@
       if (file.type && !file.type.startsWith('image/')) {
         loadedImg = null;
         report = null;
-        setCoachViewState('error', '이미지 파일이 아니에요. JPG·PNG·HEIC 사진 파일을 선택해 주세요.');
+        setCoachViewState('error', '이미지 파일이 아니에요. JPG나 PNG 사진을 선택해 주세요.');
         return;
       }
       if (file.size > 50 * 1024 * 1024) {
@@ -1394,21 +1344,21 @@
       setCoachViewState('loading');
       const url = URL.createObjectURL(file);
       const img = new Image();
-      img.onload = async () => {
+      img.onload = () => {
         URL.revokeObjectURL(url);
         if ((img.naturalWidth || img.width) < 16 || (img.naturalHeight || img.height) < 16) {
           setCoachViewState('error', '사진 해상도가 너무 작아 구도를 분석할 수 없어요.');
           return;
         }
         loadedImg = img;
-        nativeFaceCache = await tryNativeFaceDetect(img);
+        subjectTap = null;
         requestedPresetId = null;
         checkAnswers = {};
         checkTopic = 'bg';
         displayMode = 'overlay';
         syncDisplayModeButtons();
         requestAnimationFrame(() => {
-          runAutoAnalysis();
+          refreshCoach();
           setCoachViewState('result');
         });
       };
@@ -1425,13 +1375,14 @@
       if (!loadedImg) return;
       lastClosedBackup = {
         img: loadedImg,
-        nativeFace: nativeFaceCache,
+        subjectTap,
+        checkAnswers,
+        checkTopic,
         style: currentStyle,
         presetId: requestedPresetId,
         displayMode
       };
       loadedImg = null;
-      nativeFaceCache = null;
       report = null;
       setCoachViewState('empty');
 
@@ -1447,7 +1398,9 @@
     function undoClosePhoto() {
       if (!lastClosedBackup) return;
       loadedImg = lastClosedBackup.img;
-      nativeFaceCache = lastClosedBackup.nativeFace;
+      subjectTap = lastClosedBackup.subjectTap;
+      checkAnswers = lastClosedBackup.checkAnswers;
+      checkTopic = lastClosedBackup.checkTopic;
       currentStyle = lastClosedBackup.style;
       requestedPresetId = lastClosedBackup.presetId;
       displayMode = lastClosedBackup.displayMode;
@@ -1457,7 +1410,7 @@
       document.getElementById('styleBtnN').setAttribute('aria-pressed', currentStyle === 'N' ? 'true' : 'false');
       document.getElementById('styleBtnM').setAttribute('aria-pressed', currentStyle === 'M' ? 'true' : 'false');
       syncDisplayModeButtons();
-      runAutoAnalysis();
+      refreshCoach();
       setCoachViewState('result');
     }
 
@@ -1472,14 +1425,17 @@
       currentStyle = st;
       document.getElementById('styleBtnN').setAttribute('aria-pressed', st === 'N' ? 'true' : 'false');
       document.getElementById('styleBtnM').setAttribute('aria-pressed', st === 'M' ? 'true' : 'false');
-      if (loadedImg) runAutoAnalysis();
+      if (loadedImg) refreshCoach();
     }
 
     function onQuickCategoryClick(presetId) {
       requestedPresetId = presetId;
       checkAnswers = {};
       checkTopic = 'bg';
-      if (loadedImg) runAutoAnalysis();
+      subjectTap = null;
+      refreshCoach();
+      // 폰에서는 질문이 사진 아래에 있으니 바로 보이게 올린다
+      document.getElementById('checkCard').scrollIntoView({ block: 'nearest' });
     }
 
     function setDisplayMode(mode) {
@@ -1501,8 +1457,8 @@
 
       const hint = document.getElementById('stageHint');
       if (displayMode === 'overlay') {
-        hint.textContent = report && showsFrame()
-          ? '파란 선은 자리를 못 바꿀 때 당길 범위예요. 주황 점선은 눈에 띄는 가장자리예요.' : '찍은 사진 그대로예요.';
+        hint.textContent = showsFrame() ? '파란 선은 자리를 못 바꿀 때 당길 범위예요. 다른 곳을 누르면 옮겨져요.'
+          : canPickSubject() ? '사진에서 주인공을 한 번 눌러 보세요. 당길 범위를 보여줘요.' : '찍은 사진 그대로예요.';
       } else if (displayMode === 'compare') {
         hint.textContent = '가운데 손잡이를 좌우로 끌어 원본과 비교하세요.';
       } else if (displayMode === 'before') {
@@ -1513,398 +1469,21 @@
     }
 
     // =========================================================================
-    // 7. UPGRADED CLASSIFIER (v3: zero food->portrait false positives) & HONEST CLUTTER
+    // 7. 점검 상태 반영. 사진 종류, 주인공, 잘잘못은 앱이 추측하지 않고 고른 대로만 쓴다.
     // =========================================================================
-    function runAutoAnalysis() {
+    function cropAround(tap, preset) {
+      const size = { HALF_PORTRAIT: 0.68, FULL_PORTRAIT: 0.82 }[preset.id] || 0.75;
+      const fit = v => Math.min(1 - size, Math.max(0, v));
+      // 반신은 얼굴을 누르므로 얼굴이 위쪽 3분의 1 근처에 오게 한다
+      const left = fit(tap.x - size * 0.5);
+      const top = fit(tap.y - size * (preset.id === 'HALF_PORTRAIT' ? 0.36 : 0.5));
+      return { left, top, right: left + size, bottom: top + size };
+    }
+
+    function refreshCoach() {
       if (!loadedImg) return;
-      const iw = loadedImg.naturalWidth || loadedImg.width;
-      const ih = loadedImg.naturalHeight || loadedImg.height;
-      const scale = Math.min(1, 180 / Math.max(iw, ih));
-      const aw = Math.max(48, Math.round(iw * scale));
-      const ah = Math.max(48, Math.round(ih * scale));
-
-      const off = document.createElement('canvas');
-      off.width = aw;
-      off.height = ah;
-      const octx = off.getContext('2d');
-      octx.drawImage(loadedImg, 0, 0, aw, ah);
-      const data = octx.getImageData(0, 0, aw, ah).data;
-
-      const luma = new Float32Array(aw * ah);
-      const sat = new Float32Array(aw * ah);
-      let skyTopCount = 0, topCount = 0;
-
-      for (let y = 0; y < ah; y++) {
-        for (let x = 0; x < aw; x++) {
-          const idx = y * aw + x;
-          const p = idx * 4;
-          const rf = data[p] / 255, gf = data[p + 1] / 255, bf = data[p + 2] / 255;
-          luma[idx] = 0.2126 * rf + 0.7152 * gf + 0.0722 * bf;
-          const maxC = Math.max(rf, gf, bf), minC = Math.min(rf, gf, bf);
-          sat[idx] = maxC > 0.01 ? (maxC - minC) / maxC : 0;
-
-          if (y < ah * 0.38) {
-            topCount++;
-            if (data[p + 2] > data[p] + 18 && data[p + 2] >= data[p + 1] && luma[idx] > 0.42) skyTopCount++;
-          }
-        }
-      }
-
-      // 1) Blank top margin ratio
-      let blankRows = 0;
-      const cx0 = Math.max(1, Math.floor(aw * 0.28)), cx1 = Math.min(aw - 1, Math.floor(aw * 0.72));
-      for (let y = 1; y < Math.floor(ah * 0.55); y++) {
-        let gSum = 0;
-        for (let x = cx0; x < cx1; x++) {
-          const i = y * aw + x;
-          gSum += Math.abs(luma[i + 1] - luma[i - 1]) + Math.abs(luma[i + aw] - luma[i - aw]);
-        }
-        if (gSum / Math.max(1, cx1 - cx0) < 0.044) blankRows++;
-        else if (y > ah * 0.08) break;
-      }
-      const ceilingRatio = blankRows / ah;
-
-      // 2) 세로선 양 (실내 사진인지 고를 때만 쓴다)
-      let vertCnt = 0;
-      for (let y = 2; y < ah - 2; y++) {
-        for (let x = 2; x < aw - 2; x++) {
-          const i = y * aw + x;
-          const gx = luma[i + 1] - luma[i - 1], gy = luma[i + aw] - luma[i - aw];
-          if (Math.hypot(gx, gy) >= 0.12 && Math.abs(gy) <= Math.abs(gx) * Math.tan(15 * Math.PI / 180)) vertCnt++;
-        }
-      }
-
-      // 3) Center salient region
-      let meanL = 0;
-      for (let i = 0; i < luma.length; i++) meanL += luma[i];
-      meanL /= luma.length;
-
-      let salW = 0, salX = 0, salY = 0;
-      const salArr = new Float32Array(aw * ah);
-      for (let y = Math.floor(ah * 0.12); y < Math.floor(ah * 0.88); y++) {
-        const cyB = 1 - 0.55 * Math.abs(y / ah - 0.52);
-        for (let x = Math.floor(aw * 0.10); x < Math.floor(aw * 0.90); x++) {
-          const i = y * aw + x;
-          const cxB = 1 - 0.55 * Math.abs(x / aw - 0.50);
-          const g = Math.abs(luma[i + 1] - luma[i - 1]) + Math.abs(luma[i + aw] - luma[i - aw]);
-          const s = (0.45 * Math.min(1, g * 1.8) + 0.40 * sat[i] + 0.15 * Math.abs(luma[i] - meanL)) * cxB * cyB;
-          salArr[i] = s;
-          if (s > 0.14) { salW += s; salX += (x / aw) * s; salY += (y / ah) * s; }
-        }
-      }
-      const scx = salW > 0 ? Math.min(0.78, Math.max(0.22, salX / salW)) : 0.5;
-      const scy = salW > 0 ? Math.min(0.76, Math.max(0.24, salY / salW)) : 0.5;
-      const salientBox = {
-        left: Math.max(0.12, scx - 0.25),
-        top: Math.max(0.14, scy - 0.25),
-        right: Math.min(0.88, scx + 0.25),
-        bottom: Math.min(0.88, scy + 0.25)
-      };
-
-      // 4) Expanded food/table cues (white, wood, dark, marble tables; warm, golden, green dishes)
-      let foodWarm = 0, foodGreen = 0, midPx = 0, midGrad = 0;
-      for (let y = Math.floor(ah * 0.26); y < Math.floor(ah * 0.86); y++) {
-        for (let x = Math.floor(aw * 0.10); x < Math.floor(aw * 0.90); x++) {
-          const idx = y * aw + x, p = idx * 4;
-          const r = data[p], g = data[p + 1], b = data[p + 2];
-          midPx++;
-          if (r > b + 32 && sat[idx] > 0.28) foodWarm++;
-          if (g > b + 20 && g >= r - 8 && sat[idx] > 0.24) foodGreen++;
-          midGrad += Math.abs(luma[idx + 1] - luma[idx - 1]) + Math.abs(luma[idx + aw] - luma[idx - aw]);
-        }
-      }
-      let botNeutral = 0, botSmooth = 0, botPx = 0;
-      for (let y = Math.floor(ah * 0.74); y < Math.floor(ah * 0.97); y++) {
-        for (let x = Math.floor(aw * 0.06); x < Math.floor(aw * 0.94); x++) {
-          const idx = y * aw + x;
-          botPx++;
-          if (luma[idx] > 0.56 && sat[idx] < 0.17) botNeutral++;
-          const g = Math.abs(luma[idx + 1] - luma[idx - 1]) + Math.abs(luma[idx + aw] - luma[idx - aw]);
-          if (g < 0.065) botSmooth++;
-        }
-      }
-      const foodWarmRatio = foodWarm / Math.max(1, midPx);
-      const foodColorRatio = (foodWarm + foodGreen) / Math.max(1, midPx);
-      const tableWhiteRatio = botNeutral / Math.max(1, botPx);
-      const tableSmoothRatio = botSmooth / Math.max(1, botPx);
-
-      // 5) Strictly validated human face detector (native FaceDetector first, then hair+skin+texture-band+eye-contrast)
-      function isHumanSkin(r, g, b, s, minSat) {
-        if (r < 85 || g < 42 || b < 24) return false;
-        if (!(r > g && r > b)) return false;
-        if (s < minSat || s > 0.48) return false;
-        const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
-        const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
-        return cb >= 84 && cb <= 124 && cr >= 134 && cr <= 166;
-      }
-
-      let detectedFace = nativeFaceCache;
-      if (!detectedFace) {
-        const fracs = [0.238, 0.175, 0.125, 0.088, 0.056];
-        for (let fi = 0; fi < fracs.length && !detectedFace; fi++) {
-          const frac = fracs[fi];
-          const fh = Math.max(8, Math.round(ah * frac));
-          const fw = Math.max(6, Math.round(fh * 0.72));
-          const hh = Math.max(4, Math.round(fh * 0.42));
-          const minSat = frac <= 0.088 ? 0.09 : 0.13;
-          const maxGrad = frac <= 0.088 ? 0.31 : 0.215;
-          const minDarkFeat = frac <= 0.088 ? 0.02 : 0.05;
-
-          for (let y = hh + 2; y < Math.floor(ah * 0.56) - fh && !detectedFace; y += 2) {
-            for (let x = Math.floor(aw * 0.06); x < Math.floor(aw * 0.90) - fw; x += 2) {
-              let hd = 0;
-              for (let hy = y - hh; hy < y; hy++) {
-                const row = hy * aw;
-                for (let hx = x; hx < x + fw; hx++) {
-                  if (luma[row + hx] < 0.30) hd++;
-                }
-              }
-              if (hd / (hh * fw) < 0.50) continue;
-
-              let sk = 0, gradSum = 0, lumaSum = 0;
-              for (let fy = y; fy < y + fh; fy++) {
-                const row = fy * aw;
-                for (let fx = x; fx < x + fw; fx++) {
-                  const idx = row + fx, p = idx * 4;
-                  if (isHumanSkin(data[p], data[p + 1], data[p + 2], sat[idx], minSat)) sk++;
-                  lumaSum += luma[idx];
-                  if (fx > 0 && fx < aw - 1 && fy > 0 && fy < ah - 1) {
-                    gradSum += Math.abs(luma[idx + 1] - luma[idx - 1]) + Math.abs(luma[idx + aw] - luma[idx - aw]);
-                  }
-                }
-              }
-              const skRatio = sk / (fh * fw);
-              if (skRatio < 0.45) continue;
-              const meanGrad = gradSum / (fh * fw);
-              if (meanGrad < 0.085 || meanGrad > maxGrad) continue;
-
-              const meanFaceL = lumaSum / (fh * fw);
-              let darkFeat = 0, featN = 0;
-              for (let fy = y + Math.floor(fh * 0.18); fy < y + Math.floor(fh * 0.62); fy++) {
-                const row = fy * aw;
-                for (let fx = x + Math.floor(fw * 0.12); fx < x + Math.floor(fw * 0.88); fx++) {
-                  featN++;
-                  if (luma[row + fx] < meanFaceL - 0.11) darkFeat++;
-                }
-              }
-              if (featN > 0 && (darkFeat / featN) < minDarkFeat) continue;
-
-              let sideSk = 0, sideN = 0;
-              for (let fy = y; fy < y + fh; fy++) {
-                const row = fy * aw;
-                for (const sdx of [x - 4, x + fw + 3]) {
-                  if (sdx >= 0 && sdx < aw) {
-                    const idx = row + sdx, p = idx * 4;
-                    if (isHumanSkin(data[p], data[p + 1], data[p + 2], sat[idx], minSat)) sideSk++;
-                    sideN++;
-                  }
-                }
-              }
-              if (sideN > 0 && sideSk / sideN > 0.42) continue;
-
-              detectedFace = {
-                left: x / aw,
-                top: y / ah,
-                right: (x + fw) / aw,
-                bottom: (y + fh) / ah,
-                h: fh / ah,
-                cx: (x + fw * 0.5) / aw,
-                cy: (y + fh * 0.5) / ah,
-                sk: skRatio,
-                isNative: false
-              };
-              break;
-            }
-          }
-        }
-      }
-
-      const skyRatio = topCount > 0 ? skyTopCount / topCount : 0;
-      let autoId;
-      if ((foodWarmRatio > 0.22 && tableWhiteRatio > 0.55) || (foodColorRatio > 0.26 && (!detectedFace || (!detectedFace.isNative && detectedFace.sk < 0.50)))) {
-        autoId = 'FOOD_SINGLE';
-      } else if (detectedFace) {
-        autoId = detectedFace.h <= 0.075 ? 'FULL_PORTRAIT' : 'HALF_PORTRAIT';
-      } else if (foodColorRatio > 0.14 || (tableWhiteRatio > 0.45 && (midGrad / Math.max(1, midPx)) > 0.11)) {
-        autoId = 'FOOD_SINGLE';
-      } else if (skyRatio > 0.26) {
-        autoId = 'LANDSCAPE';
-      } else if (vertCnt > aw * ah * 0.045) {
-        autoId = 'INDOOR';
-      } else {
-        // Never blindly guess HALF_PORTRAIT when zero face was found!
-        autoId = (tableSmoothRatio > 0.35 || foodColorRatio > 0.07) ? 'FOOD_SINGLE' : 'INDOOR';
-      }
-
-      const appliedPreset = PRESETS.find(p => p.id === (requestedPresetId || autoId)) || PRESETS[0];
-
-      PRESETS.forEach(p => {
-        const el = document.getElementById('qcat_' + p.id);
-        if (el) el.setAttribute('aria-pressed', p.id === appliedPreset.id ? 'true' : 'false');
-      });
-
-      const faceForSubject = (appliedPreset.scene === 'P') ? detectedFace : null;
-      const anchorX = faceForSubject ? faceForSubject.cx : scx;
-      const anchorY = faceForSubject ? faceForSubject.cy : scy;
-      const subjectBox = appliedPreset.id === 'FULL_PORTRAIT'
-        ? { left: Math.max(0.18, anchorX - 0.22), top: Math.max(0.08, anchorY - 0.10), right: Math.min(0.82, anchorX + 0.22), bottom: 0.93 }
-        : (appliedPreset.id === 'HALF_PORTRAIT'
-          ? { left: Math.max(0.16, anchorX - 0.24), top: Math.max(0.12, anchorY - 0.14), right: Math.min(0.84, anchorX + 0.24), bottom: Math.min(0.88, anchorY + 0.34) }
-          : salientBox);
-
-      // 6) Honest Border Distraction Detection (ZERO hallucinated object names!)
-      const issues = [];
-      if (ceilingRatio > 0.26 && ['FULL_PORTRAIT', 'HALF_PORTRAIT', 'INDOOR'].includes(appliedPreset.id)) {
-        issues.push({
-          rect: { left: 0.06, top: 0.01, right: 0.94, bottom: Math.min(0.35, ceilingRatio) },
-          label: `위쪽 빈 공간이 넓어요 (${Math.round(ceilingRatio * 100)}%)`
-        });
-      }
-
-      const zones = [
-        { pos: '위쪽 가장자리', r: { left: 0.02, top: 0.02, right: 0.98, bottom: 0.20 } },
-        { pos: '왼쪽 가장자리', r: { left: 0.01, top: 0.22, right: 0.18, bottom: 0.80 } },
-        { pos: '오른쪽 가장자리', r: { left: 0.82, top: 0.22, right: 0.99, bottom: 0.80 } },
-        { pos: '아래쪽 가장자리', r: { left: 0.03, top: 0.78, right: 0.97, bottom: 0.98 } }
-      ];
-
-      let gSal = 0;
-      for (let i = 0; i < salArr.length; i++) gSal += salArr[i];
-      const gMean = Math.max(0.045, gSal / salArr.length);
-
-      const zoneHits = [];
-      zones.forEach(z => {
-        const x0 = Math.floor(z.r.left * aw), x1 = Math.floor(z.r.right * aw);
-        const y0 = Math.floor(z.r.top * ah), y1 = Math.floor(z.r.bottom * ah);
-        let sum = 0, brightCnt = 0, edgeSum = 0, cnt = 0;
-        let minX = x1, maxX = x0, minY = y1, maxY = y0;
-        for (let y = y0; y < y1; y++) {
-          for (let x = x0; x < x1; x++) {
-            const nx = x / aw, ny = y / ah;
-            if (nx >= subjectBox.left && nx <= subjectBox.right && ny >= subjectBox.top && ny <= subjectBox.bottom) continue;
-            const i = y * aw + x;
-            const g = (x > 0 && x < aw - 1 && y > 0 && y < ah - 1)
-              ? Math.abs(luma[i + 1] - luma[i - 1]) + Math.abs(luma[i + aw] - luma[i - aw]) : 0;
-            const s = 0.55 * g + 0.45 * sat[i];
-            sum += s;
-            edgeSum += g;
-            if (luma[i] > 0.83) brightCnt++;
-            cnt++;
-            if (s > gMean * 1.75) {
-              if (x < minX) minX = x;
-              if (x > maxX) maxX = x;
-              if (y < minY) minY = y;
-              if (y > maxY) maxY = y;
-            }
-          }
-        }
-        if (cnt > 28 && (sum / cnt) > gMean * 1.28 && maxX > minX + 5 && maxY > minY + 5) {
-          const brightFrac = brightCnt / cnt;
-          const edgeMean = edgeSum / cnt;
-          let honestDesc;
-          if (brightFrac > 0.25) {
-            honestDesc = `${z.pos}에 밝은 빛·배경이 시선을 끌어요`;
-          } else if (edgeMean > 0.14) {
-            honestDesc = `${z.pos}에 복잡한 배경이 걸렸어요`;
-          } else {
-            return; // 무엇이 문제인지 말할 수 없으면 표시하지 않는다
-          }
-          zoneHits.push({
-            score: (sum / cnt) / gMean,
-            rect: { left: minX / aw, top: minY / ah, right: maxX / aw, bottom: maxY / ah },
-            label: honestDesc
-          });
-        }
-      });
-      zoneHits.sort((a, b) => b.score - a.score);
-      zoneHits.slice(0, 2).forEach(h => {
-        // 위쪽 빈 공간 표시와 겹치는 위쪽 가장자리는 한 번만 말한다
-        if (issues.length > 0 && h.label.startsWith('위쪽')) return;
-        if (issues.length < 2) issues.push({ rect: h.rect, label: h.label });
-      });
-
-      // 7) Lighting & Backlight
-      let subjSum = 0, subjCnt = 0, winSum = 0, winCnt = 0, glareCnt = 0;
-      for (let y = 0; y < ah; y++) {
-        for (let x = 0; x < aw; x++) {
-          const nx = x / aw, ny = y / ah;
-          const v = luma[y * aw + x];
-          if (nx >= subjectBox.left && nx <= subjectBox.right && ny >= subjectBox.top && ny <= subjectBox.bottom) {
-            subjSum += v;
-            subjCnt++;
-            if (v > 0.94) glareCnt++;
-          } else if (v >= 0.86 && ny < 0.72) {
-            winSum += v;
-            winCnt++;
-          }
-        }
-      }
-      const subjMean = subjCnt > 0 ? subjSum / subjCnt : 0.5;
-      const winContrast = winCnt > 0 ? ((winSum / winCnt) - subjMean) : 0;
-      const isBacklit = (winCnt > aw * ah * 0.05) && (winContrast > 0.35) && subjMean < 0.52;
-      const glareRatio = subjCnt > 0 ? glareCnt / subjCnt : 0;
-
-      let lightInfo = null;
-      if (isBacklit) {
-        const steps = currentStyle === 'M' ? 1 : 2;
-        lightInfo = {
-          mode: 'BACKLIT',
-          oneLine: '뒤가 너무 밝아 주인공이 어두워요',
-          subLine: '밝은 쪽이 주인공 옆이나 앞에 오도록 자리를 바꾸세요. 못 바꾸면 주인공을 누르고 ☀️를 오른쪽으로 밀어요.',
-          evSteps: steps
-        };
-      } else if (appliedPreset.scene === 'F' && (glareRatio > 0.07 || subjMean < 0.36)) {
-        const shiny = glareRatio > 0.07;
-        lightInfo = {
-          mode: shiny ? 'GLARE' : 'DARK_FOOD',
-          oneLine: shiny
-            ? '음식에 하얗게 날아간 곳이 있어요'
-            : '음식이 어둡게 나왔어요',
-          subLine: shiny
-            ? '접시를 조금 돌리거나 옆으로 옮겨 보세요. 그래도 밝으면 음식을 누르고 ☀️를 왼쪽으로 밀어요.'
-            : '폰이나 몸이 빛을 가리는지 먼저 보세요. 그래도 어두우면 음식을 누르고 ☀️를 오른쪽으로 밀어요.',
-          evSteps: shiny ? -1 : 1
-        };
-      }
-
-      // 8) Recommended Okabe-Ito Blue 1.5x Frame
-      let recCrop, frameTag;
-      if (appliedPreset.id === 'FULL_PORTRAIT') {
-        const cropS = ceilingRatio > 0.24 ? 0.70 : 0.82;
-        const top = Math.min(1 - cropS, Math.max(0.02, subjectBox.bottom - cropS * 0.95));
-        const left = Math.min(1 - cropS, Math.max(0.02, anchorX - cropS * 0.5));
-        recCrop = { left, top, right: left + cropS, bottom: top + cropS };
-        frameTag = '자리를 못 바꾸면 여기까지';
-      } else if (appliedPreset.id === 'HALF_PORTRAIT') {
-        const cropS = issues.length > 0 ? 0.68 : 0.82;
-        const moodOff = currentStyle === 'M' ? 0.04 : 0;
-        const top = Math.min(1 - cropS, Math.max(0.02, anchorY - cropS * 0.34));
-        const left = Math.min(1 - cropS, Math.max(0.02, anchorX - cropS * 0.5 + moodOff));
-        recCrop = { left, top, right: left + cropS, bottom: top + cropS };
-        frameTag = '자리를 못 바꾸면 여기까지';
-      } else if (appliedPreset.scene === 'F') {
-        const cropS = 0.70;
-        const top = Math.min(1 - cropS, Math.max(0.10, scy - cropS * 0.52));
-        const left = Math.min(1 - cropS, Math.max(0.02, scx - cropS * 0.50));
-        recCrop = { left, top, right: left + cropS, bottom: top + cropS };
-        frameTag = '자리를 못 바꾸면 여기까지';
-      } else {
-        const cropS = issues.length > 0 ? 0.78 : 0.90;
-        const top = ceilingRatio > 0.28 ? Math.min(1 - cropS, 0.15) : (1 - cropS) * 0.5;
-        const left = (1 - cropS) * 0.5;
-        recCrop = { left, top, right: left + cropS, bottom: top + cropS };
-        frameTag = '자리를 못 바꾸면 여기까지';
-      }
-
-      report = {
-        appliedPreset,
-        style: currentStyle,
-        recCrop,
-        frameTag,
-        issues,
-        lightInfo
-      };
-
+      const appliedPreset = PRESETS.find(p => p.id === requestedPresetId) || null;
+      report = { appliedPreset, recCrop: appliedPreset && subjectTap ? cropAround(subjectTap, appliedPreset) : null };
       renderResultsDom();
     }
 
@@ -1973,20 +1552,8 @@
         ctx.strokeStyle = '#005ab5';
         ctx.lineWidth = 2;
         ctx.strokeRect(gr.x, gr.y, gr.w, gr.h);
-        drawCanvasPill(ctx, gr.x + 10, Math.max(8, gr.y + 10), report.frameTag, '#005ab5', '#ffffff');
+        drawCanvasPill(ctx, gr.x + 10, Math.max(8, gr.y + 10), '자리를 못 바꾸면 여기까지', '#005ab5', '#ffffff');
 
-        report.issues.forEach((iss, idx) => {
-          const rx = iss.rect.left * cw, ry = iss.rect.top * ch;
-          const rw = (iss.rect.right - iss.rect.left) * cw, rh = (iss.rect.bottom - iss.rect.top) * ch;
-          ctx.save();
-          ctx.strokeStyle = '#e69f00';
-          ctx.lineWidth = 4;
-          ctx.setLineDash([10, 6]);
-          ctx.strokeRect(rx, ry, rw, rh);
-          ctx.restore();
-
-          drawCanvasPill(ctx, Math.min(cw - 120, Math.max(6, rx + 6)), Math.min(ch - 38, Math.max(6, ry + 6)), `! 정리 ${idx + 1}`, '#d55e00', '#ffffff');
-        });
       } else {
         drawReframedToContext(ctx, cw, ch);
         const splitX = cw * splitPct;
@@ -2071,6 +1638,12 @@
       });
       frame.addEventListener('pointerup', () => { dragging = false; });
       frame.addEventListener('pointercancel', () => { dragging = false; });
+      c.addEventListener('click', e => {
+        if (displayMode !== 'overlay' || !canPickSubject()) return;
+        const r = c.getBoundingClientRect();
+        subjectTap = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+        refreshCoach();
+      });
     }
 
     // =========================================================================
@@ -2106,7 +1679,7 @@
         <text class="sv-txt" x="264" y="176" text-anchor="middle">수평 ${rollOk ? '✓' : '조정'}</text></svg>`;
     }
 
-    function buildGalaxyCameraMockupSvg(evSteps, isFood) {
+    function buildGalaxyCameraMockupSvg(evSteps, target) {
       const dark = isDarkActive();
       const ink = dark ? '#f1f5f9' : '#1a1a1a';
       const muted = dark ? '#cbd5e1' : '#4b5563';
@@ -2123,7 +1696,7 @@
 
       return `
         <svg viewBox="0 0 280 180" style="width:100%;height:auto;display:block;" role="img" aria-label="삼성 기본 카메라 화면 터치 및 해 밝기 조절 방법">
-          <text x="10" y="20" fill="${ink}" font-size="14" font-weight="700">② 삼성 카메라 화면 조작 그대로</text>
+          <text x="10" y="20" fill="${ink}" font-size="14" font-weight="700">삼성 카메라 화면</text>
 
           <!-- Mini Galaxy Camera Viewfinder -->
           <rect x="16" y="32" width="248" height="114" rx="12" fill="#181c22" stroke="${accent}" stroke-width="2" />
@@ -2131,7 +1704,7 @@
           <!-- Subject Target Circle (Tap Here!) -->
           <circle cx="140" cy="76" r="21" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="5 3" />
           <circle cx="140" cy="76" r="4" fill="#facc15" />
-          <text x="140" y="49" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">① ${isFood ? '음식' : '얼굴'}을 화면에서 콕 터치</text>
+          <text x="140" y="49" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">① 화면에서 ${target} 누르기</text>
 
           <!-- Samsung Camera Sun EV Slider directly underneath -->
           <line x1="${barX0}" y1="${barY}" x2="${barX1}" y2="${barY}" stroke="#64748b" stroke-width="4" stroke-linecap="round" />
@@ -2156,17 +1729,34 @@
     function renderResultsDom() {
       if (!report) return;
       const p = report.appliedPreset;
-      const isFood = p.scene === 'F';
-      document.getElementById('coachKicker').textContent = `${p.label} · 종류가 다르면 사진 아래에서 바꾸세요`;
-      // 밝기는 사진에서 실제로 잰 문제가 있을 때만 말한다
-      const measured = Boolean(report.lightInfo);
-      document.getElementById('lightAlertCard').classList.toggle('hidden', !measured);
-      if (measured) {
-        document.getElementById('lightOneLine').textContent = report.lightInfo.oneLine;
-        document.getElementById('lightSubLine').textContent = report.lightInfo.subLine;
-        document.getElementById('lightCamSvgBox').innerHTML = buildGalaxyCameraMockupSvg(report.lightInfo.evSteps, isFood);
+      PRESETS.forEach(x => document.getElementById('qcat_' + x.id).setAttribute('aria-pressed', p && x.id === p.id ? 'true' : 'false'));
+      ['checkCard', 'styleGroup'].forEach(id => document.getElementById(id).classList.toggle('hidden', !p));
+      if (p) {
+        document.getElementById('coachKicker').textContent = p.label;
+        renderCheck();
+        return;
       }
-      renderCheck();
+      document.getElementById('coachKicker').textContent = '찍은 사진 돌아보기';
+      document.getElementById('coachHeroTitle').textContent = '무엇을 찍었어요?';
+      document.getElementById('coachHeroLead').textContent = '하나 고르면 그에 맞는 그림으로 비교해 드려요.';
+      ['viewBtns', 'saveCropBtn', 'bgCard', 'lightAlertCard'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      displayMode = 'overlay';
+      syncDisplayModeButtons();
+      renderCanvas();
+    }
+
+    // 빛이 아쉽다고 골랐고 밝기 조절이 도움이 되는 경우에만 카메라 조작을 보여준다
+    const LIGHT_FALLBACK = {
+      HALF_PORTRAIT: [1, '얼굴'], FULL_PORTRAIT: [1, '얼굴'], FOOD_LAYER: [1, '케이크'], LANDSCAPE: [-1, '하늘']
+    };
+    function syncLightHelp() {
+      const f = LIGHT_FALLBACK[report.appliedPreset.id];
+      const show = Boolean(f) && checkAnswers.light === 'bad';
+      document.getElementById('lightAlertCard').classList.toggle('hidden', !show);
+      if (!show) return;
+      document.getElementById('lightOneLine').textContent = '자리를 못 바꾸면 밝기를 움직여요';
+      document.getElementById('lightSubLine').textContent = `${f[1]} 부분을 한 번 누르고 ☀️를 ${f[0] > 0 ? '오른쪽' : '왼쪽'}으로 조금 밀어요.`;
+      document.getElementById('lightCamSvgBox').innerHTML = buildGalaxyCameraMockupSvg(f[0], f[1]);
     }
 
     function downloadCleanCopy() {
