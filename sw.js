@@ -1,5 +1,5 @@
-const CACHE_NAME = 'cameracoach-pwa-v3';
-const PRECACHE_URLS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'cameracoach-pwa-v4';
+const PRECACHE_URLS = ['./', './index.html', './lessons.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();

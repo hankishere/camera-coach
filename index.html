@@ -306,7 +306,7 @@
 
     @media (min-width: 48rem) {
       .photo-layout.has-photo {
-        grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr);
+        grid-template-columns: minmax(min(18rem, 48%), 26rem) minmax(0, 1fr);
       }
       .photo-col-sticky {
         position: sticky;
@@ -415,7 +415,7 @@
 
     .seg-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr));
       gap: 0.5rem;
     }
 
@@ -543,6 +543,74 @@
     .dual-visual .diagram-box {
       margin: 0;
     }
+
+    .topic-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+    .topic-row .btn-secondary { padding: 0.5rem 0.25rem; }
+    @media (max-width: 22rem) {
+      .topic-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin: 0.75rem 0;
+    }
+    .pair-item {
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ink);
+      font-size: var(--fs-body);
+      line-height: 1.5;
+      text-align: left;
+    }
+    .pair-item svg { display: block; border-radius: 0.75rem; }
+    .pair-item.good svg { outline: 3px solid var(--accent); }
+    button.pair-item {
+      cursor: pointer;
+      padding: 0.5rem;
+      border-radius: 1rem;
+      border: 1.5px solid var(--line-ui);
+    }
+    button.pair-item svg, button.pair-item.good svg { outline: none; }
+    button.pair-item[aria-pressed="true"] {
+      border: 2px solid var(--accent);
+      background: var(--accent-soft);
+    }
+    .pair-tag { display: block; margin-top: 0.5rem; font-weight: 700; }
+    .pair-item.bad .pair-tag { color: var(--warn-text); }
+    .pair-item.good .pair-tag { color: var(--accent); }
+    .pair-cap { display: block; }
+
+    .sv-ground { stroke: var(--line-ui); stroke-width: 2; }
+    .sv-torso { stroke-width: 19; }
+    .sv-limb { stroke-width: 10; }
+    .sv-arm { stroke-width: 8; }
+    .sv-torso, .sv-limb, .sv-arm, .sv-chair, .sv-table { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .sv-me .sv-torso, .sv-me .sv-limb, .sv-me .sv-arm { stroke: var(--accent); }
+    .sv-me .sv-head, .sv-mefill { fill: var(--accent); }
+    .sv-you .sv-torso, .sv-you .sv-limb, .sv-you .sv-arm { stroke: #8793a3; }
+    .sv-you .sv-head, .sv-youfill { fill: #8793a3; }
+    .sv-chair { stroke: var(--line-ui); stroke-width: 4; opacity: .6; }
+    .sv-table { stroke: #b08057; stroke-width: 5; }
+    .sv-tablefill { fill: #c9a27c; }
+    .sv-phone { fill: var(--ink); }
+    .sv-sight { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 5; fill: none; }
+    .sv-food { fill: var(--warn-stroke); }
+    .sv-hill { fill: #8fa698; }
+    .sv-wall { stroke: #b08057; stroke-width: 6; }
+    .sv-win { fill: #f2c14e; }
+    .sv-ray path { stroke: #e69f00; stroke-width: 3; fill: none; stroke-linecap: round; }
+    .sv-txt { font-size: 14px; font-weight: 600; fill: var(--ink); }
 
     .skeleton-bar {
       height: 1rem;
@@ -691,33 +759,44 @@
     </div>
 
     <!-- ===================================================== -->
-    <!-- TAB 1: 사진 코치                                      -->
+    <!-- 찍기 전 배우기 / 내 사진 점검                          -->
     <!-- ===================================================== -->
-    <section id="tabPanelCoach" role="tabpanel" aria-labelledby="tabBtnCoach">
+    <section id="tabPanelLearn" role="tabpanel" aria-labelledby="tabBtnLearn">
       <div class="hero-summary">
-        <p id="coachKicker" class="hero-kicker">갤럭시 Z 폴드8 기본 카메라 기준</p>
-        <p class="hero-metric-row">
-          <span id="coachHeroNum" class="hero-num">1.5×</span>
-          <span id="coachHeroUnit" class="hero-unit">권장 기본 배율</span>
-          <span id="coachHeroStatus" class="hero-status-pill">대기 중</span>
-        </p>
-        <p id="coachHeroRef" class="hero-ref">기준: 인물 눈높이 위 1/3선 · 좌우 수평 ±1.8° 이내</p>
-        <p id="coachHeroLead" class="hero-lead">사진을 한 장 고르면 구도 정리·손 높이·창문 자리·밝기 조절법을 그림으로 알려줍니다.</p>
+        <h1 class="hero-num" style="margin:0;">오늘 뭘 찍어요?</h1>
+        <p class="hero-lead">하나 고르고 두 그림의 차이만 보세요. 보정 없이 찍을 때 바꿀 것만 알려줘요.</p>
+      </div>
+      <div id="learnSceneStrip" class="quick-cat-grid" role="group" aria-label="찍을 사진 종류"></div>
+      <div id="learnTopicRow" class="topic-row" role="group" aria-label="배울 내용"></div>
+      <div id="learnCard" class="card" aria-live="polite"></div>
+
+      <div class="card">
+        <h2 class="card-h2">카메라는 처음 한 번만 맞춰 두세요</h2>
+        <ul class="step-list">
+          <li><strong>격자와 수평 안내선 켜기:</strong> 카메라 설정의 구도 가이드에서 켜요. 찍는 화면에서 바로 수평을 볼 수 있어요.</li>
+          <li><strong>1.5배로 찍기:</strong> 1x 버튼을 누른 채 옆으로 밀어 맞춰요. 주변이 빠지고 주인공이 커져요.</li>
+          <li><strong>커버 화면 미리보기 켜기:</strong> 폴드8을 펼치면 상대가 자기 모습을 보며 표정을 잡을 수 있어요.</li>
+        </ul>
+        <p class="sub-note">메뉴 이름은 카메라 버전에 따라 조금 다를 수 있어요. 조용한 곳에서는 UHD 동영상을 찍으면서 스냅샷 버튼을 쓰는 방법도 있어요.</p>
+      </div>
+    </section>
+
+    <section id="tabPanelCoach" class="hidden" role="tabpanel" aria-labelledby="tabBtnCoach">
+      <div class="hero-summary">
+        <p id="coachKicker" class="hero-kicker">찍은 사진 돌아보기</p>
+        <h1 id="coachHeroTitle" class="hero-num" style="margin:0;">내 사진 점검</h1>
+        <p id="coachHeroLead" class="hero-lead">아쉬웠던 사진을 한 장 골라 그림과 비교해 보세요. 다음에 바꿀 것 하나를 정해 드려요.</p>
       </div>
 
       <!-- 1A. Empty State -->
       <div id="coachEmptyCard" class="card">
         <h2 class="card-h2">아직 선택한 사진이 없어요</h2>
-        <p class="card-desc">
-          삼성 기본 카메라로 찍은 인물·음식·풍경·실내 사진을 고르면 네 가지를 바로 그림으로 짚어줍니다.
-        </p>
-        <ul class="step-list">
-          <li><strong>시선 분산 표시:</strong> 가장자리 밝은 빛·복잡한 배경·넓은 빈 여백을 주황 점선으로 표시합니다.</li>
-          <li><strong>1.5x 추천 구도 비교:</strong> 원본과 정리된 구도를 비교하고 깨끗한 새 사본으로 저장합니다.</li>
-          <li><strong>손 높이와 폰 기울기:</strong> 배꼽·가슴·테이블 중 어디에 손을 둘지 사람 그림으로 보여줍니다.</li>
-          <li><strong>빛과 삼성 카메라 ☀️ 조절:</strong> 창문 자리 지도와 카메라 화면 터치·드래그 방법을 그대로 보여줍니다.</li>
-        </ul>
-        <p class="sub-note">모든 분석은 휴대폰 안에서만 끝나며 원본 사진은 절대 변경되지 않습니다.</p>
+        <ol class="step-list">
+          <li>사진 위에서 시선을 뺏는 가장자리와 더 가까이 담을 범위를 보여줘요.</li>
+          <li>초점, 위치, 각도, 빛 그림 중 내 사진과 비슷한 쪽을 골라요.</li>
+          <li>다음 한 장에서 바꿀 것 하나만 기억해요.</li>
+        </ol>
+        <p class="sub-note">사진은 휴대폰 밖으로 나가지 않고, 원본도 바뀌지 않아요.</p>
       </div>
 
       <!-- 1B. Loading State -->
@@ -745,13 +824,13 @@
             <div id="stageFrame" class="stage-frame">
               <canvas id="coachCanvas" width="600" height="450"></canvas>
             </div>
-            <p id="stageHint" class="sub-note">파란 실선은 추천 1.5x 구도이고 주황 점선은 시선이 분산되는 가장자리입니다.</p>
+            <p id="stageHint" class="sub-note">파란 선까지 더 다가가 보세요. 주황 점선은 시선을 뺏는 가장자리예요.</p>
 
             <div class="view-btn-grid" role="group" aria-label="사진 비교 보기 방식">
               <button type="button" id="viewBtnOverlay" class="btn-secondary" aria-pressed="true" onclick="setDisplayMode('overlay')">구도 표시</button>
               <button type="button" id="viewBtnCompare" class="btn-secondary" aria-pressed="false" onclick="setDisplayMode('compare')">반반 비교</button>
               <button type="button" id="viewBtnBefore" class="btn-secondary" aria-pressed="false" onclick="setDisplayMode('before')">원본</button>
-              <button type="button" id="viewBtnAfter" class="btn-secondary" aria-pressed="false" onclick="setDisplayMode('after')">1.5x 결과</button>
+              <button type="button" id="viewBtnAfter" class="btn-secondary" aria-pressed="false" onclick="setDisplayMode('after')">이렇게 담으면</button>
             </div>
 
             <!-- 1-Tap Visible Category Correction right under photo -->
@@ -769,7 +848,7 @@
             </div>
 
             <div style="margin-top:0.75rem;">
-              <button type="button" class="btn-secondary" style="width:100%;" onclick="triggerFilePicker()">다른 사진 고르기</button>
+              <button type="button" class="btn-secondary" style="width:100%;" onclick="downloadCleanCopy()">이 구도로 사본 저장 (보정 없음)</button>
             </div>
           </div>
         </div>
@@ -784,31 +863,13 @@
             <p id="ruleCheckNote" class="sub-note"></p>
           </div>
 
-          <!-- Card 2: Ultra-Intuitive Hand Height & Phone Tilt Guide -->
-          <div class="card">
-            <h2 class="card-h2" id="postureCardTitle">어디에 손을 두고 어떻게 기울일까요</h2>
-            <div class="action-callout">
-              <p class="action-callout-title" id="postureOneLine"></p>
-              <p class="action-callout-sub" id="postureSubLine"></p>
-            </div>
-            <div id="postureSvgBox" class="diagram-box" aria-label="내 몸 기준 손 높이와 폰 기울기 그림"></div>
-            <div id="postureRangeBox" class="diagram-box" aria-label="폰 세움 각도 범위 막대"></div>
-            <p id="postureRollNote" class="sub-note"></p>
+          <div class="card" id="lightAlertCard">
+            <h2 class="card-h2" id="lightOneLine"></h2>
+            <p class="card-desc" id="lightSubLine"></p>
+            <div id="lightCamSvgBox" class="diagram-box" aria-label="삼성 카메라에서 누르고 밝기 막대를 미는 그림"></div>
           </div>
 
-          <!-- Card 3: Ultra-Intuitive Window Seat Map + Galaxy Camera Viewfinder Mockup -->
-          <div class="card">
-            <h2 class="card-h2" id="lightCardTitle">빛 방향과 삼성 카메라 ☀️ 밝기 조절</h2>
-            <div class="action-callout">
-              <p class="action-callout-title" id="lightOneLine"></p>
-              <p class="action-callout-sub" id="lightSubLine"></p>
-            </div>
-            <div class="dual-visual">
-              <div id="lightSeatSvgBox" class="diagram-box" aria-label="창문 빛 방향과 자리 배치 그림"></div>
-              <div id="lightCamSvgBox" class="diagram-box" aria-label="삼성 기본 카메라 터치 및 해 밝기 막대 조작 그림"></div>
-            </div>
-            <p id="lightFoldNote" class="sub-note"></p>
-          </div>
+          <div class="card" id="checkCard"></div>
         </div>
       </div>
     </section>
@@ -818,14 +879,9 @@
     <!-- ===================================================== -->
     <section id="tabPanelAngle" class="hidden" role="tabpanel" aria-labelledby="tabBtnAngle">
       <div class="hero-summary">
-        <p class="hero-kicker">찍기 전 2초 · 손 높이·기울기 맞추기</p>
-        <p class="hero-metric-row">
-          <span id="liveHeroDeg" class="hero-num">88°</span>
-          <span id="liveHeroUnit" class="hero-unit">벽처럼 똑바로 세움</span>
-          <span id="liveHeroStatus" class="hero-status-pill">딱 좋아요 ✓</span>
-        </p>
-        <p id="liveHeroRef" class="hero-ref">목표: 80°~96° (똑바로 세우기) · 좌우 수평 0.0°</p>
-        <p id="liveHeroLead" class="hero-lead">팔꿈치를 테이블에 대고 폰을 벽처럼 똑바로 세우세요.</p>
+        <p class="hero-kicker">각도 연습</p>
+        <h1 id="liveHeroStatus" class="hero-num" style="margin:0;" aria-live="polite">딱 좋아요 ✓</h1>
+        <p id="liveHeroLead" class="hero-lead"></p>
       </div>
 
       <div class="card">
@@ -834,18 +890,10 @@
           <select id="livePresetSelect" class="select-input" onchange="onLivePresetChange(this.value)"></select>
         </div>
 
-        <div class="action-callout" style="margin-top:1rem;">
-          <p class="action-callout-title" id="liveActionTitle"></p>
-          <p class="action-callout-sub" id="liveActionSub"></p>
-        </div>
-
-        <div id="livePostureSvgBox" class="diagram-box"></div>
-        <div id="liveRangeChartBox" class="diagram-box"></div>
-        <div id="liveSpiritLevelBox" class="diagram-box"></div>
-
+        <div id="liveAngleBox" class="diagram-box"></div>
         <div class="field-group">
           <label class="field-label" for="simAngleSlider">
-            폰 기울기 미리 움직여보기 (바닥 평평 0° ↔ 벽처럼 수직 90°)
+            센서 없이 움직여 보기 (왼쪽은 눕히기, 오른쪽은 세우기)
           </label>
           <input
             id="simAngleSlider"
@@ -860,56 +908,12 @@
         </div>
 
         <p id="sensorErrorNote" class="sub-note">
-          아래 파란 버튼을 누르면 갤럭시 Z 폴드8 실제 기울기 센서로 손 각도와 수평을 실시간 측정합니다.
+          아래 버튼을 누르면 폰을 움직이는 대로 그림이 따라와요. 손에 익힌 뒤 기본 카메라로 찍으세요.
         </p>
       </div>
 
-      <div class="card">
-        <h2 class="card-h2">이 상황에서 기억할 세 가지</h2>
-        <ul class="kv-list" id="liveKvList"></ul>
-      </div>
     </section>
 
-    <!-- ===================================================== -->
-    <!-- TAB 3: 폴드8 필살기                                   -->
-    <!-- ===================================================== -->
-    <section id="tabPanelTips" class="hidden" role="tabpanel" aria-labelledby="tabBtnTips">
-      <div class="hero-summary">
-        <p class="hero-kicker">삼성 기본 카메라 전용 가이드</p>
-        <p class="hero-metric-row">
-          <span class="hero-num">3가지</span>
-          <span class="hero-unit">폴드8 필수 습관</span>
-          <span class="hero-status-pill">별도 카메라 앱 불필요</span>
-        </p>
-        <p class="hero-ref">기준: 폴드8 펼침 커버 미리보기 · 1.5x 배율 · 눈높이 1/3선</p>
-        <p class="hero-lead">삼성 기본 카메라 화질은 그대로 쓰고 아래 세 가지만 켜면 실물 비율이 살아납니다.</p>
-      </div>
-
-      <div class="card">
-        <h2 class="card-h2">커버 화면 미리보기로 어색함 없애기</h2>
-        <p class="card-desc">
-          폴드8을 펼친 뒤 삼성 기본 카메라 왼쪽 위의 커버 화면 아이콘을 켜세요. 여자친구가 거울을 보듯 자기 표정과 자세를 직접 확인하므로 어색해서 얼굴을 가리는 일이 사라집니다.
-        </p>
-      </div>
-
-      <div class="card">
-        <h2 class="card-h2">기본 배율은 1.5x, 눈높이는 위 1/3선</h2>
-        <p class="card-desc">
-          카메라의 1x 버튼을 살짝 누른 채 옆으로 밀어 1.5x에 맞추세요. 2x처럼 답답하지 않으면서 가장자리의 불필요한 배경만 깔끔하게 빠집니다.
-        </p>
-        <p class="sub-note">인물 반신은 눈이 위에서 첫 번째 가로선(1/3 지점)에, 전신은 발끝이 화면 맨 아래선에 닿게 맞추세요.</p>
-      </div>
-
-      <div class="card">
-        <h2 class="card-h2">창문 자리 배치와 조용한 공간 촬영 팁</h2>
-        <p class="card-desc">
-          내가 창문을 등지고 여자친구가 창문을 바라보거나 옆 45°에 두는 자리가 명당입니다. 자리를 못 바꾸는 역광에서는 화면 속 얼굴을 콕 누른 뒤 해(☀️) 동그라미를 오른쪽으로 밀어 찍으세요.
-        </p>
-        <p class="sub-note">
-          이 코치 웹앱은 소리와 진동이 없는 100% 무음 도구입니다. 조용한 실내에서 기본 카메라 셔터 소리가 부담스러울 때는 UHD 동영상 녹화 중 오른쪽 아래 하얀 스냅샷 버튼을 활용하는 공식 기능도 쓸 수 있습니다.
-        </p>
-      </div>
-    </section>
   </main>
 
   <div class="bottom-dock">
@@ -918,22 +922,23 @@
         갤러리에서 사진 고르기
       </button>
       <nav class="tab-bar" role="tablist" aria-label="주요 화면 전환">
-        <button id="tabBtnCoach" type="button" class="tab-btn" role="tab" aria-selected="true" aria-controls="tabPanelCoach" onclick="switchTab('coach')">
+        <button id="tabBtnLearn" type="button" class="tab-btn" role="tab" aria-selected="true" aria-controls="tabPanelLearn" onclick="switchTab('learn')">
+          <span class="tab-icon" aria-hidden="true">📖</span>
+          <span>찍기 전 배우기</span>
+        </button>
+        <button id="tabBtnCoach" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tabPanelCoach" onclick="switchTab('coach')">
           <span class="tab-icon" aria-hidden="true">🖼️</span>
-          <span>사진 코치</span>
+          <span>내 사진 점검</span>
         </button>
         <button id="tabBtnAngle" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tabPanelAngle" onclick="switchTab('angle')">
           <span class="tab-icon" aria-hidden="true">📐</span>
-          <span>실시간 각도</span>
-        </button>
-        <button id="tabBtnTips" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tabPanelTips" onclick="switchTab('tips')">
-          <span class="tab-icon" aria-hidden="true">✨</span>
-          <span>폴드8 팁</span>
+          <span>각도 연습</span>
         </button>
       </nav>
     </div>
   </div>
 
+  <script src="./lessons.js"></script>
   <script>
     // =========================================================================
     // 1. EMBEDDED coach.sqlite 44 RULES & POLICY ENGINE (engine.py parity)
@@ -1087,8 +1092,13 @@
     // =========================================================================
     // 3. APP STATE
     // =========================================================================
-    let activeTab = 'coach';
-    let tabScrollY = { coach: 0, angle: 0, tips: 0 };
+    let activeTab = 'learn';
+    let tabScrollY = { learn: 0, coach: 0, angle: 0 };
+    let learnScene = 'HALF_PORTRAIT';
+    let learnTopic = 'focus';
+    let checkTopic = 'focus';
+    let checkAnswers = {}; // 점검 항목별 'good' | 'bad'
+    const TOPIC_IDS = Object.keys(LESSON_TOPICS);
     let themeChoice = 'auto';
 
     let loadedImg = null;
@@ -1107,9 +1117,6 @@
     let currentRollDeg = 0;
     let sensorRunning = false;
     let orientationHandler = null;
-    let liveActiveRuleId = null;
-    let livePendingRuleId = null;
-    let livePendingTicks = 0;
 
     // =========================================================================
     // 4. INIT, THEME & SERVICE WORKER
@@ -1119,6 +1126,14 @@
       qStrip.innerHTML = PRESETS.map(p =>
         `<button type="button" class="btn-secondary" id="qcat_${p.id}" aria-pressed="false" onclick="onQuickCategoryClick('${p.id}')">${p.shortLabel}</button>`
       ).join('');
+
+      document.getElementById('learnSceneStrip').innerHTML = PRESETS.map(p =>
+        `<button type="button" class="btn-secondary" data-scene="${p.id}" onclick="setLearnScene('${p.id}')">${p.shortLabel}</button>`
+      ).join('');
+      document.getElementById('learnTopicRow').innerHTML = TOPIC_IDS.map(t =>
+        `<button type="button" class="btn-secondary" data-topic="${t}" onclick="setLearnTopic('${t}')">${LESSON_TOPICS[t]}</button>`
+      ).join('');
+      renderLearn();
 
       const lps = document.getElementById('livePresetSelect');
       PRESETS.forEach(p => {
@@ -1185,12 +1200,13 @@
     // =========================================================================
     function switchTab(nextTab) {
       tabScrollY[activeTab] = window.scrollY || 0;
+      if (activeTab === 'angle' && nextTab !== 'angle' && sensorRunning) stopLiveSensor();
       activeTab = nextTab;
 
       const tabs = [
+        { id: 'learn', btn: 'tabBtnLearn', panel: 'tabPanelLearn' },
         { id: 'coach', btn: 'tabBtnCoach', panel: 'tabPanelCoach' },
-        { id: 'angle', btn: 'tabBtnAngle', panel: 'tabPanelAngle' },
-        { id: 'tips',  btn: 'tabBtnTips',  panel: 'tabPanelTips' }
+        { id: 'angle', btn: 'tabBtnAngle', panel: 'tabPanelAngle' }
       ];
       tabs.forEach(t => {
         const on = (t.id === nextTab);
@@ -1208,24 +1224,107 @@
 
     function syncDockButton() {
       const btn = document.getElementById('primaryDockBtn');
-      if (activeTab === 'coach') {
-        btn.textContent = (loadedImg && report) ? '깨끗한 1.5x 새 사진 저장' : '갤러리에서 사진 고르기';
-      } else if (activeTab === 'angle') {
-        btn.textContent = sensorRunning ? '실시간 기울기 센서 일시정지' : '실시간 기울기 센서 켜기';
+      if (activeTab === 'learn') {
+        btn.textContent = `다음: ${LESSON_TOPICS[nextTopic(learnTopic)]} 보기`;
+      } else if (activeTab === 'coach') {
+        btn.textContent = (loadedImg && report) ? '다른 사진 점검하기' : '갤러리에서 사진 고르기';
       } else {
-        btn.textContent = '사진 코치로 돌아가기';
+        btn.textContent = sensorRunning ? '센서 끄기' : '내 폰 각도로 연습하기';
       }
     }
 
     function onPrimaryDockClick() {
-      if (activeTab === 'coach') {
-        if (loadedImg && report) downloadCleanCopy();
-        else triggerFilePicker();
-      } else if (activeTab === 'angle') {
-        toggleLiveSensor();
+      if (activeTab === 'learn') {
+        setLearnTopic(nextTopic(learnTopic));
+        document.getElementById('learnSceneStrip').scrollIntoView({ block: 'center' });
+      } else if (activeTab === 'coach') {
+        triggerFilePicker();
       } else {
-        switchTab('coach');
+        toggleLiveSensor();
       }
+    }
+
+    // 찍기 전 배우기 -------------------------------------------------------
+    function nextTopic(t) {
+      return TOPIC_IDS[(TOPIC_IDS.indexOf(t) + 1) % TOPIC_IDS.length];
+    }
+    function setLearnScene(id) {
+      learnScene = id;
+      learnTopic = 'focus';
+      renderLearn();
+      syncDockButton();
+    }
+    function setLearnTopic(t) {
+      learnTopic = t;
+      renderLearn();
+      syncDockButton();
+    }
+    function lessonDiagram(sceneId, lesson) {
+      if (lesson.side) return `<div class="diagram-box">${lessonSide(sceneId)}</div>`;
+      if (lesson.top) return `<div class="diagram-box">${lessonTop(sceneId)}</div>`;
+      return '';
+    }
+    function renderLearn() {
+      document.querySelectorAll('#learnSceneStrip [data-scene]').forEach(b =>
+        b.setAttribute('aria-pressed', b.dataset.scene === learnScene ? 'true' : 'false'));
+      document.querySelectorAll('#learnTopicRow [data-topic]').forEach(b =>
+        b.setAttribute('aria-pressed', b.dataset.topic === learnTopic ? 'true' : 'false'));
+      const l = LESSONS[learnScene][learnTopic];
+      const fig = (k, tag) => `<figure class="pair-item ${k}">${l[k][1]()}<figcaption><span class="pair-tag">${tag}</span><span class="pair-cap">${l[k][0]}</span></figcaption></figure>`;
+      document.getElementById('learnCard').innerHTML =
+        `<h2 class="card-h2">${l.t}</h2><div class="pair">${fig('bad', '✕ 아쉬운 예')}${fig('good', '✓ 좋은 예')}</div>
+         <p class="card-desc">${l.how}</p>${lessonDiagram(learnScene, l)}`;
+    }
+
+    // 내 사진 점검 ---------------------------------------------------------
+    // 앱이 사진만 보고 각도나 빛 방향을 단정하지 않고, 그림과 비교해 직접 고르게 한다.
+    function checkTopics() {
+      return currentStyle === 'M' ? TOPIC_IDS : TOPIC_IDS.filter(t => t !== 'mood');
+    }
+    function answerCheck(v) {
+      checkAnswers[checkTopic] = v;
+      const rest = checkTopics().find(t => !checkAnswers[t]);
+      checkTopic = rest || 'done';
+      renderCheck();
+    }
+    function restartCheck() {
+      checkAnswers = {};
+      checkTopic = 'focus';
+      renderCheck();
+    }
+    function backCheck() {
+      const list = checkTopics();
+      const i = checkTopic === 'done' ? list.length : list.indexOf(checkTopic);
+      checkTopic = list[Math.max(0, i - 1)];
+      delete checkAnswers[checkTopic];
+      renderCheck();
+    }
+    function renderCheck() {
+      const box = document.getElementById('checkCard');
+      const id = report.appliedPreset.id, list = checkTopics();
+      if (checkTopic !== 'done' && !list.includes(checkTopic)) checkTopic = list.find(t => !checkAnswers[t]) || 'done';
+      if (checkTopic === 'done' && list.some(t => !checkAnswers[t])) checkTopic = list.find(t => !checkAnswers[t]);
+      if (checkTopic === 'done') {
+        // 빛과 각도는 찍은 뒤에 되돌릴 수 없으니 먼저 고친다
+        const fix = ['light', 'angle', 'focus', 'place', 'mood'].find(t => list.includes(t) && checkAnswers[t] === 'bad');
+        const again = '<button type="button" class="btn-secondary" style="width:100%;margin-top:0.75rem;" onclick="restartCheck()">처음부터 다시 비교하기</button>';
+        if (!fix) {
+          box.innerHTML = `<h2 class="card-h2">네 가지가 모두 좋은 쪽이에요 ✓</h2><p class="card-desc">지금 찍은 방법을 그대로 기억하세요. 다음에는 감성 그림을 하나 따라 해 보세요.</p>${again}`.replace('네 가지가', list.length === 5 ? '다섯 가지가' : '네 가지가');
+          return;
+        }
+        const l = LESSONS[id][fix];
+        box.innerHTML = `<p class="sub-note" style="margin:0;">다음 한 장은 이것만</p><h2 class="card-h2">${l.t}</h2>
+          <div class="pair"><figure class="pair-item bad">${l.bad[1]()}<figcaption><span class="pair-tag">✕ 이번 사진</span><span class="pair-cap">${l.bad[0]}</span></figcaption></figure>
+          <figure class="pair-item good">${l.good[1]()}<figcaption><span class="pair-tag">✓ 다음 사진</span><span class="pair-cap">${l.good[0]}</span></figcaption></figure></div>
+          <p class="card-desc">${l.how}</p>${lessonDiagram(id, l)}${again}`;
+        return;
+      }
+      const l = LESSONS[id][checkTopic], i = list.indexOf(checkTopic);
+      const opt = k => `<button type="button" class="pair-item ${k}" aria-pressed="false" onclick="answerCheck('${k}')">${l[k][1]()}<span class="pair-cap" style="margin-top:0.5rem;">${l[k][0]}</span></button>`;
+      box.innerHTML = `<p class="sub-note" style="margin:0;">${LESSON_TOPICS[checkTopic]} · ${list.length}개 중 ${i + 1}번째</p>
+        <h2 class="card-h2">내 사진은 어느 쪽에 가까워요?</h2>
+        <div class="pair">${opt('bad')}${opt('good')}</div>
+        ${i > 0 ? '<button type="button" class="btn-secondary" style="width:100%;" onclick="backCheck()">이전 질문으로</button>' : ''}`;
     }
 
     function triggerFilePicker() {
@@ -1250,16 +1349,12 @@
 
       if (state === 'error' && errorMessage) {
         document.getElementById('coachErrorMsg').textContent = errorMessage;
-        document.getElementById('coachHeroStatus').textContent = '다시 선택 필요';
-        document.getElementById('coachHeroStatus').classList.add('warn');
+        document.getElementById('coachHeroTitle').textContent = '내 사진 점검';
+        document.getElementById('coachHeroLead').textContent = '사진을 다시 골라 주세요.';
       } else if (state === 'empty') {
-        document.getElementById('coachKicker').textContent = '갤럭시 Z 폴드8 기본 카메라 기준';
-        document.getElementById('coachHeroNum').textContent = '1.5×';
-        document.getElementById('coachHeroUnit').textContent = '권장 기본 배율';
-        document.getElementById('coachHeroStatus').textContent = '대기 중';
-        document.getElementById('coachHeroStatus').classList.remove('warn');
-        document.getElementById('coachHeroRef').textContent = '기준: 인물 눈높이 위 1/3선 · 좌우 수평 ±1.8° 이내';
-        document.getElementById('coachHeroLead').textContent = '사진을 한 장 고르면 구도 정리·손 높이·창문 자리·밝기 조절법을 그림으로 알려줍니다.';
+        document.getElementById('coachKicker').textContent = '찍은 사진 돌아보기';
+        document.getElementById('coachHeroTitle').textContent = '내 사진 점검';
+        document.getElementById('coachHeroLead').textContent = '아쉬웠던 사진을 한 장 골라 그림과 비교해 보세요. 다음에 바꿀 것 하나를 정해 드려요.';
       }
       syncDockButton();
     }
@@ -1328,6 +1423,8 @@
         loadedImg = img;
         nativeFaceCache = await tryNativeFaceDetect(img);
         requestedPresetId = null;
+        checkAnswers = {};
+        checkTopic = 'focus';
         displayMode = 'overlay';
         syncDisplayModeButtons();
         requestAnimationFrame(() => {
@@ -1400,6 +1497,8 @@
 
     function onQuickCategoryClick(presetId) {
       requestedPresetId = presetId;
+      checkAnswers = {};
+      checkTopic = 'focus';
       if (loadedImg) runAutoAnalysis();
     }
 
@@ -1422,13 +1521,13 @@
 
       const hint = document.getElementById('stageHint');
       if (displayMode === 'overlay') {
-        hint.textContent = '파란 실선은 추천 1.5x 구도이고 주황 점선은 시선이 분산되는 가장자리입니다.';
+        hint.textContent = '파란 선까지 더 다가가 보세요. 주황 점선은 시선을 뺏는 가장자리예요.';
       } else if (displayMode === 'compare') {
-        hint.textContent = '가운데 손잡이를 좌우로 끌거나 옆 버튼으로 원본과 1.5x 결과를 비교하세요.';
+        hint.textContent = '가운데 손잡이를 좌우로 끌어 원본과 비교하세요.';
       } else if (displayMode === 'before') {
-        hint.textContent = '원본 사진 그대로입니다. 파일 자체는 절대 수정되지 않습니다.';
+        hint.textContent = '원본 사진 그대로예요.';
       } else {
-        hint.textContent = '가장자리를 정리하고 수평·밝기를 맞춘 1.5x 추천 결과 미리보기입니다.';
+        hint.textContent = '색과 밝기는 그대로 두고 담는 범위만 바꾼 모습이에요.';
       }
     }
 
@@ -1755,7 +1854,7 @@
           } else if (edgeMean > 0.14) {
             honestDesc = `${z.pos}에 복잡한 배경이 걸렸어요`;
           } else {
-            honestDesc = `${z.pos}에 시선을 분산시키는 색·여백이 있어요`;
+            return; // 무엇이 문제인지 말할 수 없으면 표시하지 않는다
           }
           zoneHits.push({
             score: (sum / cnt) / gMean,
@@ -1766,7 +1865,9 @@
       });
       zoneHits.sort((a, b) => b.score - a.score);
       zoneHits.slice(0, 2).forEach(h => {
-        if (issues.length < 3) issues.push({ rect: h.rect, label: h.label });
+        // 위쪽 빈 공간 표시와 겹치는 위쪽 가장자리는 한 번만 말한다
+        if (issues.length > 0 && h.label.startsWith('위쪽')) return;
+        if (issues.length < 2) issues.push({ rect: h.rect, label: h.label });
       });
 
       // 7) Lighting & Backlight
@@ -1795,25 +1896,21 @@
         const steps = currentStyle === 'M' ? 1 : 2;
         lightInfo = {
           mode: 'BACKLIT',
-          oneLine: `창문이 뒤에 있어 어둡게 나왔어요 · 얼굴 터치 후 ☀️ 오른쪽 +${steps}칸`,
-          subLine: '자리 이동이 가능하면 내가 창문 쪽에 앉고, 못 바꾸면 카메라 화면의 해 막대를 오른쪽으로 미세요.',
-          evSteps: steps,
-          simBright: currentStyle === 'M' ? 1.10 : 1.18,
-          simContrast: 1.05
+          oneLine: '뒤가 너무 밝아 주인공이 어두워요',
+          subLine: '밝은 쪽이 주인공 옆이나 앞에 오도록 자리를 바꾸세요. 못 바꾸면 주인공을 누르고 ☀️를 오른쪽으로 밀어요.',
+          evSteps: steps
         };
       } else if (appliedPreset.scene === 'F' && (glareRatio > 0.07 || subjMean < 0.36)) {
         const shiny = glareRatio > 0.07;
         lightInfo = {
           mode: shiny ? 'GLARE' : 'DARK_FOOD',
           oneLine: shiny
-            ? '음식 위 빛 반사가 강해요 · 음식 터치 후 ☀️ 왼쪽 -1칸'
-            : '음식에 그늘이 졌어요 · 반 걸음 비켜서 ☀️ 오른쪽 +1칸',
+            ? '음식에 하얗게 날아간 곳이 있어요'
+            : '음식이 어둡게 나왔어요',
           subLine: shiny
-            ? '조명이 접시에 바로 반사되지 않게 몸을 살짝 옆으로 옮기면 음식 결이 살아나요.'
-            : '폰 그림자가 음식에 닿지 않게 1.5x로 살짝 물러나 찍으세요.',
-          evSteps: shiny ? -1 : 1,
-          simBright: shiny ? 0.97 : 1.12,
-          simContrast: 1.07
+            ? '접시를 조금 돌리거나 옆으로 옮겨 보세요. 그래도 밝으면 음식을 누르고 ☀️를 왼쪽으로 밀어요.'
+            : '폰이나 몸이 빛을 가리는지 먼저 보세요. 그래도 어두우면 음식을 누르고 ☀️를 오른쪽으로 밀어요.',
+          evSteps: shiny ? -1 : 1
         };
       } else if (currentStyle === 'M') {
         const step = glareRatio > 0.04 ? -1 : 0;
@@ -1821,9 +1918,7 @@
           mode: 'MOOD',
           oneLine: step < 0 ? '감성 톤을 위해 주인공 터치 후 ☀️ 왼쪽 -1칸' : '창빛이 옆 45°에서 들어오게 두고 ☀️ 기본 0 유지',
           subLine: '빛이 옆에서 비스듬히 들어오면 부드러운 그림자 입체감이 살아납니다.',
-          evSteps: step,
-          simBright: 1.01,
-          simContrast: 1.08
+          evSteps: step
         };
       } else {
         const step = subjMean < 0.44 ? 1 : 0;
@@ -1831,9 +1926,7 @@
           mode: step > 0 ? 'DIM' : 'GOOD',
           oneLine: step > 0 ? '실내가 살짝 어두워요 · 주인공 터치 후 ☀️ 오른쪽 +1칸' : '빛 방향이 좋아요 · 주인공만 콕 터치하고 ☀️ 기본 0 유지',
           subLine: '창문을 등지지 않고 정면이나 옆 45° 자연광을 받는 지금 방향이 가장 맑게 나옵니다.',
-          evSteps: step,
-          simBright: step > 0 ? 1.10 : 1.03,
-          simContrast: 1.04
+          evSteps: step
         };
       }
 
@@ -1844,35 +1937,30 @@
         const top = Math.min(1 - cropS, Math.max(0.02, subjectBox.bottom - cropS * 0.95));
         const left = Math.min(1 - cropS, Math.max(0.02, anchorX - cropS * 0.5));
         recCrop = { left, top, right: left + cropS, bottom: top + cropS };
-        frameTag = '✓ 추천 1.5x 전신 구도';
+        frameTag = '✓ 여기까지 다가가기';
       } else if (appliedPreset.id === 'HALF_PORTRAIT') {
         const cropS = issues.length > 0 ? 0.68 : 0.82;
         const moodOff = currentStyle === 'M' ? 0.04 : 0;
         const top = Math.min(1 - cropS, Math.max(0.02, anchorY - cropS * 0.34));
         const left = Math.min(1 - cropS, Math.max(0.02, anchorX - cropS * 0.5 + moodOff));
         recCrop = { left, top, right: left + cropS, bottom: top + cropS };
-        frameTag = '✓ 추천 1.5x 반신 구도';
+        frameTag = '✓ 여기까지 다가가기';
       } else if (appliedPreset.scene === 'F') {
         const cropS = 0.70;
         const top = Math.min(1 - cropS, Math.max(0.10, scy - cropS * 0.52));
         const left = Math.min(1 - cropS, Math.max(0.02, scx - cropS * 0.50));
         recCrop = { left, top, right: left + cropS, bottom: top + cropS };
-        frameTag = '✓ 추천 1.5x 음식 구도';
+        frameTag = '✓ 여기까지 다가가기';
       } else {
         const cropS = issues.length > 0 ? 0.78 : 0.90;
         const top = ceilingRatio > 0.28 ? Math.min(1 - cropS, 0.15) : (1 - cropS) * 0.5;
         const left = (1 - cropS) * 0.5;
         recCrop = { left, top, right: left + cropS, bottom: top + cropS };
-        frameTag = '✓ 추천 1.5x 정리 구도';
+        frameTag = '✓ 여기까지 다가가기';
       }
 
       // 9) Posture diagnosis & coach.sqlite 44-rule match
-      const shotTooHigh = (appliedPreset.id === 'FULL_PORTRAIT' && ceilingRatio > 0.24) ||
-                          (appliedPreset.id === 'HALF_PORTRAIT' && anchorY > 0.44);
       const foodTooLow = (appliedPreset.id === 'FOOD_SINGLE' && scy > 0.54);
-      let estPitch = appliedPreset.targetPitch;
-      if (shotTooHigh) estPitch = Math.max(62, appliedPreset.targetPitch - 16);
-      else if (foodTooLow) estPitch = 68;
 
       const signalValues = {
         rollR: [rollDeg, hasBothVert || horizW > 12 ? 0.92 : 0.5],
@@ -1902,15 +1990,13 @@
 
       let heroLead;
       if (isBacklit) {
-        heroLead = `창문 역광이에요. 화면 속 얼굴을 콕 눌러 ☀️ 밝기를 오른쪽으로 밀고 1.5x로 찍어보세요.`;
+        heroLead = `뒤쪽이 주인공보다 훨씬 밝아요. 자리를 바꾸는 게 먼저예요.`;
       } else if (Math.abs(rollDeg) >= 2.0) {
-        heroLead = `사진이 살짝 기울었어요. 폰을 반듯하게 맞추고 1.5x 파란 구도처럼 담아보세요.`;
-      } else if (shotTooHigh) {
-        heroLead = `위에서 내려찍혔어요. ${appliedPreset.handPoseTitle}.`;
+        heroLead = `사진이 살짝 기울어 보여요. 다음에는 격자에 맞춰 찍어 보세요.`;
       } else if (issues.length > 0) {
-        heroLead = `가장자리에 시선이 분산돼요. 지금 자리에서 1.5x로 파란 구도만 깔끔하게 담아보세요.`;
+        heroLead = `가장자리가 시선을 뺏어요. 파란 선 안만 남도록 더 다가가 보세요.`;
       } else {
-        heroLead = `구도가 깔끔해요! 반반 비교 버튼으로 1.5x 추천 디테일을 확인해 보세요.`;
+        heroLead = `가장자리가 깔끔해요. 아래 그림과 비교해 다음에 바꿀 것을 찾아보세요.`;
       }
 
       report = {
@@ -1924,9 +2010,7 @@
         matchedRule,
         heroLead,
         rollDeg,
-        estPitch,
-        shotTooHigh,
-        autoLevelDeg: Math.abs(rollDeg) >= 1.6 ? Math.max(-7, Math.min(7, -rollDeg)) : 0
+        zoomIn: 1 / (recCrop.right - recCrop.left)
       };
 
       renderResultsDom();
@@ -1955,7 +2039,7 @@
 
       if (displayMode === 'after') {
         drawReframedToContext(ctx, cw, ch);
-        drawCanvasPill(ctx, 12, 12, '✓ 1.5x 추천 결과', '#005ab5', '#ffffff');
+        drawCanvasPill(ctx, 12, 12, '✓ 이렇게 담으면', '#005ab5', '#ffffff');
         return;
       }
 
@@ -2004,8 +2088,6 @@
         report.issues.forEach((iss, idx) => {
           const rx = iss.rect.left * cw, ry = iss.rect.top * ch;
           const rw = (iss.rect.right - iss.rect.left) * cw, rh = (iss.rect.bottom - iss.rect.top) * ch;
-          ctx.fillStyle = 'rgba(213, 94, 0, 0.20)';
-          ctx.fillRect(rx, ry, rw, rh);
           ctx.save();
           ctx.strokeStyle = '#e69f00';
           ctx.lineWidth = 4;
@@ -2049,7 +2131,7 @@
         ctx.textAlign = 'left';
 
         drawCanvasPill(ctx, 12, 12, '원본', '#181c22', '#ffffff');
-        drawCanvasPill(ctx, Math.max(12, cw - 175), 12, '✓ 1.5x 추천 결과', '#005ab5', '#ffffff');
+        drawCanvasPill(ctx, Math.max(12, cw - 175), 12, '✓ 이렇게 담으면', '#005ab5', '#ffffff');
       }
     }
 
@@ -2060,17 +2142,7 @@
       const sx = rc.left * iw, sy = rc.top * ih;
       const sw = (rc.right - rc.left) * iw, sh = (rc.bottom - rc.top) * ih;
 
-      ctx.save();
-      ctx.filter = `brightness(${report.lightInfo.simBright}) contrast(${report.lightInfo.simContrast})`;
-      if (Math.abs(report.autoLevelDeg) >= 0.5) {
-        const zoom = 1 + Math.min(0.12, Math.abs(report.autoLevelDeg) * 0.016);
-        ctx.translate(outW * 0.5, outH * 0.5);
-        ctx.rotate(report.autoLevelDeg * Math.PI / 180);
-        ctx.scale(zoom, zoom);
-        ctx.translate(-outW * 0.5, -outH * 0.5);
-      }
       ctx.drawImage(loadedImg, sx, sy, sw, sh, 0, 0, outW, outH);
-      ctx.restore();
     }
 
     function drawCanvasPill(ctx, x, y, text, bg, fg) {
@@ -2120,228 +2192,28 @@
     //    (5) Galaxy Default Camera Viewfinder Mockup (Tap + ☀️ Drag Arrow)
     // =========================================================================
     function getPitchAction(val, target, tol) {
-      if (val < target - tol) {
-        return { word: '더 세우기 ↑', ok: false, cue: '폰 윗부분을 몸쪽으로 조금 더 세우세요 ↑' };
-      }
-      if (val > target + tol) {
-        return { word: '더 숙이기 ↓', ok: false, cue: '폰 윗부분을 앞으로 조금 더 숙이세요 ↓' };
-      }
-      return { word: '딱 좋아요 ✓', ok: true, cue: '딱 좋아요! 이 손 각도 그대로 찍으세요 ✓' };
+      if (val < target - tol) return { word: '더 세우세요 ↑', ok: false };
+      if (val > target + tol) return { word: val > 90 ? '젖히지 마세요 ↓' : '더 숙이세요 ↓', ok: false };
+      return { word: '딱 좋아요 ✓', ok: true };
     }
 
-    function buildBodyPostureSvg(preset, pitchDeg, showHighWarning) {
-      const dark = isDarkActive();
-      const ink = dark ? '#f1f5f9' : '#1a1a1a';
-      const muted = dark ? '#cbd5e1' : '#4b5563';
-      const lineUi = dark ? '#64748b' : '#94a3b8';
-      const accent = dark ? '#56b4e9' : '#005ab5';
-      const warn = dark ? '#e69f00' : '#d55e00';
-      const cardFill = dark ? '#1c1f24' : '#ffffff';
-
-      // Body landmark Y coords on photographer (x=76)
-      const eyeY = 48, chestY = 82, navelY = 108, tableY = 122, floorY = 158;
-      const zoneY = {
-        TABLE_ELBOW: 90,
-        NAVEL: 108,
-        CHEST_45: 80,
-        HIGH_FLAT: 58,
-        LOW_SIDE: 112,
-        CHEST_UP: 82
-      }[preset.heightZone] || 84;
-
-      const phoneX = 124;
-      const tiltFromVert = Math.max(-18, Math.min(82, 90 - pitchDeg));
-      const rad = tiltFromVert * Math.PI / 180;
-      const isFood = preset.scene === 'F';
-      const subjX = 248;
-      const rayEndY = Math.max(30, Math.min(floorY - 6, zoneY + Math.sin(rad) * 116));
-
-      return `
-        <svg viewBox="0 0 320 184" style="width:100%;height:auto;display:block;" role="img" aria-label="${preset.handPoseTitle}">
-          <text x="10" y="19" fill="${ink}" font-size="14" font-weight="700">내 몸 어디에 폰을 들까요?</text>
-
-          <!-- Dashed Body Landmark Lines (눈높이 / 가슴 / 배꼽) -->
-          <line x1="12" y1="${eyeY}" x2="112" y2="${eyeY}" stroke="${lineUi}" stroke-width="1" stroke-dasharray="3 3" />
-          <text x="10" y="${eyeY + 4}" fill="${muted}" font-size="13" font-weight="600">눈높이</text>
-
-          <line x1="12" y1="${chestY}" x2="112" y2="${chestY}" stroke="${lineUi}" stroke-width="1" stroke-dasharray="3 3" />
-          <text x="10" y="${chestY + 4}" fill="${muted}" font-size="13" font-weight="600">가슴</text>
-
-          <line x1="12" y1="${navelY}" x2="112" y2="${navelY}" stroke="${lineUi}" stroke-width="1" stroke-dasharray="3 3" />
-          <text x="10" y="${navelY + 4}" fill="${muted}" font-size="13" font-weight="600">배꼽</text>
-
-          <!-- Floor -->
-          <line x1="50" y1="${floorY}" x2="306" y2="${floorY}" stroke="${lineUi}" stroke-width="2" />
-
-          <!-- Photographer Silhouette (x=76) -->
-          <circle cx="76" cy="${eyeY}" r="11" fill="${accent}" />
-          <line x1="76" y1="60" x2="76" y2="114" stroke="${accent}" stroke-width="6" stroke-linecap="round" />
-          <line x1="76" y1="114" x2="66" y2="${floorY}" stroke="${accent}" stroke-width="5" stroke-linecap="round" />
-          <line x1="76" y1="114" x2="86" y2="${floorY}" stroke="${accent}" stroke-width="5" stroke-linecap="round" />
-          <text x="76" y="177" text-anchor="middle" fill="${ink}" font-size="14" font-weight="700">나</text>
-
-          ${showHighWarning ? `
-            <!-- Previous Too-High Hand + Downward Arrow -->
-            <line x1="76" y1="68" x2="${phoneX}" y2="${eyeY + 2}" stroke="${warn}" stroke-width="2.5" stroke-dasharray="5 4" />
-            <circle cx="${phoneX}" cy="${eyeY + 2}" r="5" fill="${warn}" />
-            <line x1="${phoneX}" y1="${eyeY + 12}" x2="${phoneX}" y2="${zoneY - 22}" stroke="${warn}" stroke-width="2.5" />
-            <polygon points="${phoneX - 5},${zoneY - 24} ${phoneX + 5},${zoneY - 24} ${phoneX},${zoneY - 16}" fill="${warn}" />
-            <text x="${phoneX + 10}" y="${eyeY + 6}" fill="${warn}" font-size="13" font-weight="700">내려요 ↓</text>
-          ` : ''}
-
-          <!-- Recommended Arm + Large Recognizable Smartphone Silhouette -->
-          <line x1="76" y1="70" x2="${phoneX - 6}" y2="${zoneY}" stroke="${accent}" stroke-width="5" stroke-linecap="round" />
-          <polygon points="${phoneX + 6},${zoneY} ${subjX - 18},${Math.max(26, rayEndY - 22)} ${subjX - 18},${Math.min(floorY - 4, rayEndY + 22)}" fill="${accent}" opacity="0.16" />
-
-          <g transform="translate(${phoneX}, ${zoneY}) rotate(${tiltFromVert})">
-            <!-- Phone body -->
-            <rect x="-7" y="-17" width="14" height="34" rx="3.5" fill="${ink}" stroke="${accent}" stroke-width="2" />
-            <!-- Screen face (left) & camera lens bump (right pointing at subject) -->
-            <rect x="-5" y="-13" width="4" height="26" rx="1" fill="${cardFill}" opacity="0.7" />
-            <rect x="6" y="-12" width="4" height="10" rx="1.5" fill="${accent}" />
-          </g>
-
-          <!-- Subject on right -->
-          ${isFood ? `
-            <line x1="208" y1="${tableY}" x2="292" y2="${tableY}" stroke="${lineUi}" stroke-width="3.5" />
-            <line x1="220" y1="${tableY}" x2="220" y2="${floorY}" stroke="${lineUi}" stroke-width="3" />
-            <line x1="280" y1="${tableY}" x2="280" y2="${floorY}" stroke="${lineUi}" stroke-width="3" />
-            <ellipse cx="${subjX}" cy="${tableY - 7}" rx="24" ry="7" fill="${warn}" />
-            <text x="${subjX}" y="177" text-anchor="middle" fill="${ink}" font-size="14" font-weight="700">음식</text>
-          ` : `
-            <circle cx="${subjX}" cy="${preset.id === 'HALF_PORTRAIT' ? 80 : 62}" r="11" fill="${muted}" />
-            <line x1="${subjX}" y1="${preset.id === 'HALF_PORTRAIT' ? 92 : 74}" x2="${subjX}" y2="122" stroke="${muted}" stroke-width="5.5" stroke-linecap="round" />
-            <line x1="${subjX}" y1="122" x2="${subjX - 9}" y2="${floorY}" stroke="${muted}" stroke-width="4.5" stroke-linecap="round" />
-            <line x1="${subjX}" y1="122" x2="${subjX + 9}" y2="${floorY}" stroke="${muted}" stroke-width="4.5" stroke-linecap="round" />
-            <text x="${subjX}" y="177" text-anchor="middle" fill="${ink}" font-size="14" font-weight="700">${preset.scene === 'P' ? '여자친구' : '풍경·공간'}</text>
-          `}
-        </svg>
-      `;
-    }
-
-    function buildAngleRangeChartSvg(conclusionTitle, currentDeg, targetDeg, tolDeg) {
-      const dark = isDarkActive();
-      const ink = dark ? '#f1f5f9' : '#1a1a1a';
-      const muted = dark ? '#cbd5e1' : '#4b5563';
-      const track = dark ? '#384152' : '#cbd5e1';
-      const lineUi = dark ? '#8592a6' : '#758091';
-      const accent = dark ? '#56b4e9' : '#005ab5';
-      const bandFill = dark ? 'rgba(86, 180, 233, 0.28)' : 'rgba(0, 90, 181, 0.18)';
-      const warnColor = dark ? '#e69f00' : '#d55e00';
-
-      const x0 = 26, x1 = 294, w = x1 - x0;
-      const clamp = v => Math.max(0, Math.min(90, v));
-      const toX = deg => x0 + (clamp(deg) / 90) * w;
-
-      const lowDeg = clamp(targetDeg - tolDeg);
-      const highDeg = clamp(targetDeg + tolDeg);
-      const bx0 = toX(lowDeg);
-      const bw = Math.max(10, toX(highDeg) - bx0);
-      const cx = toX(currentDeg);
-      const st = getPitchAction(currentDeg, targetDeg, tolDeg);
-      const dotColor = st.ok ? accent : warnColor;
-      const labelAnchor = cx > 215 ? 'end' : (cx < 105 ? 'start' : 'middle');
-
-      return `
-        <svg viewBox="0 0 320 144" style="width:100%;height:auto;min-height:9.5rem;display:block;" role="img" aria-label="${conclusionTitle}">
-          <text x="10" y="20" fill="${ink}" font-size="14" font-weight="700">${conclusionTitle}</text>
-          <text x="10" y="42" fill="${muted}" font-size="13.5" font-weight="600">파란 구간에 점을 맞추세요 · ${st.word}</text>
-
-          <rect x="${x0}" y="76" width="${w}" height="14" rx="7" fill="${track}" />
-          <rect x="${bx0}" y="70" width="${bw}" height="26" rx="8" fill="${bandFill}" stroke="${accent}" stroke-width="2" />
-
-          <line x1="${toX(0)}" y1="92" x2="${toX(0)}" y2="100" stroke="${lineUi}" stroke-width="1.5" />
-          <line x1="${toX(45)}" y1="92" x2="${toX(45)}" y2="100" stroke="${lineUi}" stroke-width="1.5" />
-          <line x1="${toX(90)}" y1="92" x2="${toX(90)}" y2="100" stroke="${lineUi}" stroke-width="1.5" />
-
-          <circle cx="${cx}" cy="83" r="9.5" fill="${dotColor}" stroke="#ffffff" stroke-width="2.5" />
-          <text x="${cx}" y="62" text-anchor="${labelAnchor}" fill="${ink}" font-size="14" font-weight="700">지금 ${Math.round(currentDeg)}° (${st.word})</text>
-
-          <text x="${x0}" y="122" text-anchor="start" fill="${muted}" font-size="13.5" font-weight="600">바닥 평평 0°</text>
-          <text x="${toX(45)}" y="122" text-anchor="middle" fill="${muted}" font-size="13.5" font-weight="600">비스듬 45°</text>
-          <text x="${x1}" y="122" text-anchor="end" fill="${muted}" font-size="13.5" font-weight="600">벽처럼 90°</text>
-        </svg>
-      `;
-    }
-
-    function buildSpiritLevelSvg(rollDeg) {
-      const dark = isDarkActive();
-      const ink = dark ? '#f1f5f9' : '#1a1a1a';
-      const muted = dark ? '#cbd5e1' : '#4b5563';
-      const track = dark ? '#384152' : '#cbd5e1';
-      const accent = dark ? '#56b4e9' : '#005ab5';
-      const warn = dark ? '#e69f00' : '#d55e00';
-
-      const absR = Math.abs(rollDeg);
-      const ok = absR <= 2.0;
-      const x0 = 26, x1 = 294, mid = 160;
-      const offset = Math.max(-1, Math.min(1, rollDeg / 12)) * 116;
-      const bx = mid + offset;
-      const msg = ok
-        ? '좌우 수평이 반듯하게 맞았어요 ✓'
-        : (rollDeg > 0 ? '폰 윗부분을 왼쪽으로 살짝 돌리세요 ←' : '폰 윗부분을 오른쪽으로 살짝 돌리세요 →');
-
-      return `
-        <svg viewBox="0 0 320 98" style="width:100%;height:auto;display:block;" role="img" aria-label="좌우 물방울 수평계">
-          <text x="10" y="20" fill="${ink}" font-size="14" font-weight="700">좌우 물방울 수평계 (${rollDeg > 0 ? '+' : ''}${rollDeg.toFixed(1)}°)</text>
-          <text x="10" y="40" fill="${ok ? accent : warn}" font-size="13.5" font-weight="700">${msg}</text>
-
-          <rect x="${x0}" y="58" width="${x1 - x0}" height="16" rx="8" fill="${track}" />
-          <!-- Center green/blue target bracket -->
-          <rect x="${mid - 20}" y="53" width="40" height="26" rx="6" fill="none" stroke="${accent}" stroke-width="2" />
-          <circle cx="${bx}" cy="66" r="8.5" fill="${ok ? accent : warn}" stroke="#ffffff" stroke-width="2.5" />
-          <text x="${x0}" y="92" fill="${muted}" font-size="13" font-weight="600">← 왼쪽</text>
-          <text x="${mid}" y="92" text-anchor="middle" fill="${muted}" font-size="13" font-weight="600">중앙 0°</text>
-          <text x="${x1}" y="92" text-anchor="end" fill="${muted}" font-size="13" font-weight="600">오른쪽 →</text>
-        </svg>
-      `;
-    }
-
-    function buildWindowSeatSvg(lightMode, isFood) {
-      const dark = isDarkActive();
-      const ink = dark ? '#f1f5f9' : '#1a1a1a';
-      const muted = dark ? '#cbd5e1' : '#4b5563';
-      const lineUi = dark ? '#8592a6' : '#758091';
-      const accent = dark ? '#56b4e9' : '#005ab5';
-      const warn = dark ? '#e69f00' : '#d55e00';
-      const cardFill = dark ? '#1c1f24' : '#ffffff';
-      const isBacklit = lightMode === 'BACKLIT';
-
-      return `
-        <svg viewBox="0 0 280 180" style="width:100%;height:auto;display:block;" role="img" aria-label="창문 빛 방향과 좋은 자리 배치 그림">
-          <text x="10" y="20" fill="${ink}" font-size="14" font-weight="700">① 어디에 앉을까요? (위에서 본 모습)</text>
-
-          <!-- Bright Window on Left with 3 Light Ray Arrows -->
-          <rect x="12" y="38" width="14" height="114" rx="5" fill="${accent}" />
-          <text x="19" y="168" text-anchor="middle" fill="${accent}" font-size="13" font-weight="700">창문</text>
-
-          <!-- Light rays flowing right -->
-          <line x1="32" y1="64" x2="72" y2="64" stroke="${accent}" stroke-width="2.5" />
-          <polygon points="70,59 80,64 70,69" fill="${accent}" />
-          <line x1="32" y1="95" x2="72" y2="95" stroke="${accent}" stroke-width="2.5" />
-          <polygon points="70,90 80,95 70,100" fill="${accent}" />
-          <line x1="32" y1="126" x2="72" y2="126" stroke="${accent}" stroke-width="2.5" />
-          <polygon points="70,121 80,126 70,131" fill="${accent}" />
-          <text x="54" y="54" text-anchor="middle" fill="${muted}" font-size="13" font-weight="600">빛 →</text>
-
-          <!-- Table -->
-          <rect x="102" y="76" width="84" height="38" rx="8" fill="${cardFill}" stroke="${lineUi}" stroke-width="2" />
-          <text x="144" y="100" text-anchor="middle" fill="${muted}" font-size="13.5" font-weight="600">테이블</text>
-
-          <!-- Subject receiving soft side/front light -->
-          <circle cx="144" cy="54" r="14" fill="${accent}" />
-          <text x="166" y="59" fill="${ink}" font-size="14" font-weight="700">${isFood ? '음식 ✓' : '여친 ✓'}</text>
-
-          <!-- Photographer seated so window is to side/back -->
-          <circle cx="144" cy="136" r="14" fill="${lineUi}" />
-          <text x="166" y="141" fill="${ink}" font-size="14" font-weight="700">나 (추천)</text>
-
-          <!-- Bottom callout -->
-          <text x="148" y="168" text-anchor="middle" fill="${isBacklit ? warn : muted}" font-size="13" font-weight="700">
-            ${isBacklit ? '✕ 여친 뒤에 창문이 오면 얼굴이 까매져요' : '✓ 창빛이 옆 45°로 들어오면 피부·음식이 환해요'}
-          </text>
-        </svg>
-      `;
+    // 왼쪽: 옆에서 본 폰 기울기(파란 부채꼴이 목표), 오른쪽: 정면에서 본 좌우 수평
+    function buildAngleSvg(p, pitch, roll, pitchOk, rollOk) {
+      const px = 92, py = 142, len = 104;
+      const at = (deg, r) => {
+        const a = deg * Math.PI / 180;
+        return `${(px + Math.cos(a) * r).toFixed(1)} ${(py - Math.sin(a) * r).toFixed(1)}`;
+      };
+      const lo = Math.max(0, p.targetPitch - p.tol), hi = p.targetPitch + p.tol;
+      const on = ok => `fill="var(${ok ? '--accent' : '--warn-stroke'})"`;
+      return `<svg viewBox="0 0 320 186" width="100%" role="img" aria-label="폰 기울기 ${pitchOk ? '맞음' : '조정 필요'}, 좌우 수평 ${rollOk ? '맞음' : '조정 필요'}">
+        <path d="M${px} ${py}L${at(lo, len + 10)}A${len + 10} ${len + 10} 0 0 0 ${at(hi, len + 10)}Z" fill="var(--accent)" opacity=".24"/>
+        <path d="M14 ${py + 7}H206" stroke="var(--line-ui)" stroke-width="2"/>
+        <g transform="rotate(${(-pitch).toFixed(1)} ${px} ${py})"><rect x="${px}" y="${py - 6}" width="${len}" height="12" rx="5" ${on(pitchOk)}/></g>
+        <g transform="rotate(${roll.toFixed(1)} 264 88)"><rect x="236" y="34" width="56" height="108" rx="9" fill="var(--card)" stroke="var(${rollOk ? '--accent' : '--warn-stroke'})" stroke-width="5"/></g>
+        <path d="M222 88H306" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 5"/>
+        <text class="sv-txt" x="110" y="176" text-anchor="middle">기울기 ${pitchOk ? '✓' : '조정'}</text>
+        <text class="sv-txt" x="264" y="176" text-anchor="middle">수평 ${rollOk ? '✓' : '조정'}</text></svg>`;
     }
 
     function buildGalaxyCameraMockupSvg(evSteps, isFood) {
@@ -2395,27 +2267,14 @@
       if (!report) return;
       const p = report.appliedPreset;
       const isFood = p.scene === 'F';
-      const rollAbs = Math.abs(report.rollDeg);
-      const rollOk = rollAbs < 1.8;
-
-      document.getElementById('coachKicker').textContent =
-        `자동 판별: ${report.autoPreset.label} · ${report.style === 'M' ? '감성적인 사진' : '자연스러운 사진'}`;
-      document.getElementById('coachHeroNum').textContent = '1.5×';
-      document.getElementById('coachHeroUnit').textContent = p.label;
-
-      const statusEl = document.getElementById('coachHeroStatus');
-      const needsFix = report.issues.length > 0 || !rollOk || report.lightInfo.evSteps !== 0 || report.shotTooHigh;
-      statusEl.textContent = needsFix ? '보정 제안 있음' : '구도 깔끔함 ✓';
-      statusEl.classList.toggle('warn', needsFix);
-
-      document.getElementById('coachHeroRef').textContent =
-        `좌우 수평 ${rollAbs.toFixed(1)}° (${rollOk ? '반듯함 · 기준 ±1.8°' : '살짝 기울어짐 · 보정 추천'})`;
+      document.getElementById('coachKicker').textContent = `${p.label} · 종류가 다르면 사진 아래에서 바꾸세요`;
+      document.getElementById('coachHeroTitle').textContent = `${report.zoomIn.toFixed(1)}배 더 가까이`;
       document.getElementById('coachHeroLead').textContent = report.heroLead;
 
       // Card 1: Framing & Honest Issues
       document.getElementById('ruleCardTitle').textContent = report.matchedRule.cue;
       document.getElementById('ruleCardBody').textContent =
-        `이유: ${report.matchedRule.reason}. 파란 실선 구도 안으로 주인공을 모으면 시선이 한 번에 집중됩니다.`;
+        `${report.matchedRule.reason}.`;
 
       const il = document.getElementById('issueList');
       if (report.issues.length > 0) {
@@ -2423,32 +2282,20 @@
           `<li class="issue-pill-item"><strong>! 정리 ${idx + 1}:</strong> ${iss.label}</li>`
         ).join('');
       } else {
-        il.innerHTML = `<li class="clean-pill-item"><strong>✓ 가장자리 깔끔:</strong> 눈에 띄는 테두리 방해물이 없어요. 반반 비교로 1.5x 구도만 확인해 보세요.</li>`;
+        il.innerHTML = `<li class="clean-pill-item"><strong>✓ 가장자리 깔끔:</strong> 시선을 뺏는 곳이 없어요.</li>`;
       }
       document.getElementById('ruleCheckNote').textContent =
-        `확인 기준 (${report.matchedRule.id}): ${report.matchedRule.check_cue}`;
+        report.matchedRule.check_cue;
 
-      // Card 2: Intuitive Hand Height & Tilt
-      document.getElementById('postureCardTitle').textContent =
-        report.shotTooHigh ? '손 높이를 아래로 내려 찍어보세요' : '이 손 높이와 폰 기울기를 기억하세요';
-      document.getElementById('postureOneLine').textContent = p.handPoseTitle;
-      document.getElementById('postureSubLine').textContent = p.handPoseSub;
-
-      document.getElementById('postureSvgBox').innerHTML =
-        buildBodyPostureSvg(p, p.targetPitch, report.shotTooHigh);
-      document.getElementById('postureRangeBox').innerHTML =
-        buildAngleRangeChartSvg(p.conclusion, report.estPitch, p.targetPitch, p.tol);
-      document.getElementById('postureRollNote').textContent = rollOk
-        ? `좌우 수평은 반듯하게 잘 맞았어요 (오차 ${rollAbs.toFixed(1)}°).`
-        : `사진이 ${report.rollDeg > 0 ? '오른쪽' : '왼쪽'}으로 ${rollAbs.toFixed(1)}° 기울었어요. 폰 윗변을 반대쪽으로 살짝 돌려 격자와 맞추세요.`;
-
-      // Card 3: Intuitive Window Seat Map + Galaxy Camera Mockup
-      document.getElementById('lightCardTitle').textContent = '창문 빛 방향과 삼성 카메라 ☀️ 밝기 조절';
-      document.getElementById('lightOneLine').textContent = report.lightInfo.oneLine;
-      document.getElementById('lightSubLine').textContent = report.lightInfo.subLine;
-      document.getElementById('lightSeatSvgBox').innerHTML = buildWindowSeatSvg(report.lightInfo.mode, isFood);
-      document.getElementById('lightCamSvgBox').innerHTML = buildGalaxyCameraMockupSvg(report.lightInfo.evSteps, isFood);
-      document.getElementById('lightFoldNote').textContent = `Z 폴드8 꿀팁: ${p.foldShort}`;
+      // 밝기는 사진에서 실제로 잰 문제가 있을 때만 말한다
+      const measured = ['BACKLIT', 'GLARE', 'DARK_FOOD'].includes(report.lightInfo.mode);
+      document.getElementById('lightAlertCard').classList.toggle('hidden', !measured);
+      if (measured) {
+        document.getElementById('lightOneLine').textContent = report.lightInfo.oneLine;
+        document.getElementById('lightSubLine').textContent = report.lightInfo.subLine;
+        document.getElementById('lightCamSvgBox').innerHTML = buildGalaxyCameraMockupSvg(report.lightInfo.evSteps, isFood);
+      }
+      renderCheck();
     }
 
     function downloadCleanCopy() {
@@ -2469,7 +2316,7 @@
         const a = document.createElement('a');
         const url = URL.createObjectURL(blob);
         a.href = url;
-        a.download = `CameraCoach_1.5x_${Date.now()}.jpg`;
+        a.download = `CameraCoach_${Date.now()}.jpg`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -2482,9 +2329,6 @@
     // =========================================================================
     function onLivePresetChange(id) {
       livePresetId = id;
-      liveActiveRuleId = null;
-      livePendingRuleId = null;
-      livePendingTicks = 0;
       const p = PRESETS.find(x => x.id === id) || PRESETS[0];
       if (!sensorRunning) {
         currentPitchDeg = p.targetPitch;
@@ -2510,6 +2354,18 @@
       startLiveSensor();
     }
 
+    // 기기 좌표에서 본 위쪽 방향으로 기울기와 수평을 구한다
+    function readPhoneTilt(beta, gamma, scrAngle) {
+      const r = Math.PI / 180, b = beta * r, g = gamma * r;
+      const x = -Math.cos(b) * Math.sin(g), y = Math.sin(b), z = Math.cos(b) * Math.cos(g);
+      const k = ((scrAngle % 360) + 360) % 360;
+      const right = k === 90 ? -y : k === 180 ? -x : k === 270 ? y : x;
+      const up = k === 90 ? x : k === 180 ? -y : k === 270 ? -x : y;
+      const pitch = Math.acos(Math.max(-1, Math.min(1, z))) / r;
+      const roll = pitch > 30 ? Math.atan2(-right, up) / r : Math.asin(Math.max(-1, Math.min(1, -right))) / r;
+      return { pitch, roll };
+    }
+
     function startLiveSensor() {
       const note = document.getElementById('sensorErrorNote');
       if (typeof window.DeviceOrientationEvent === 'undefined') {
@@ -2526,26 +2382,17 @@
             ? screen.orientation.angle
             : (window.orientation || 0);
 
-          let pitch = ev.beta;
-          let roll = ev.gamma;
-          if (scrAngle === 90) {
-            pitch = Math.abs(ev.gamma);
-            roll = -ev.beta;
-          } else if (scrAngle === -90 || scrAngle === 270) {
-            pitch = Math.abs(ev.gamma);
-            roll = ev.beta;
-          }
-          currentPitchDeg = Math.max(0, Math.min(95, Math.round(Math.abs(pitch))));
-          currentRollDeg = Math.max(-25, Math.min(25, Number(roll.toFixed(1))));
+          const a = readPhoneTilt(ev.beta, ev.gamma, scrAngle);
+          currentPitchDeg = currentPitchDeg + (a.pitch - currentPitchDeg) * 0.35;
+          currentRollDeg = currentRollDeg + (a.roll - currentRollDeg) * 0.35;
           document.getElementById('simAngleSlider').value = String(Math.round(currentPitchDeg));
-          tickLiveRuleEngine();
           renderLiveTab();
         };
 
         window.addEventListener('deviceorientation', orientationHandler, true);
         sensorRunning = true;
         syncDockButton();
-        note.textContent = '실시간 센서 작동 중! 갤럭시 Z 폴드8을 실제로 세우거나 숙이면서 파란 구간에 맞춰 보세요.';
+        note.textContent = '폰을 움직여 파란 부채꼴 안에 맞춰 보세요.';
 
         setTimeout(() => {
           if (sensorRunning && !gotReading) {
@@ -2578,81 +2425,17 @@
       sensorRunning = false;
       syncDockButton();
       document.getElementById('sensorErrorNote').textContent =
-        '실시간 센서가 멈췄어요. 아래 버튼으로 다시 켜거나 슬라이더를 움직여 연습할 수 있습니다.';
-    }
-
-    function tickLiveRuleEngine() {
-      const p = PRESETS.find(x => x.id === livePresetId) || PRESETS[0];
-      const vals = {
-        rollR: [currentRollDeg, 0.92],
-        rollL: [currentRollDeg, 0.92],
-        seaR: [currentRollDeg, 0.92],
-        seaL: [currentRollDeg, 0.92],
-        layer: [90 - currentPitchDeg, p.id === 'FOOD_LAYER' ? 0.90 : 0.4],
-        spread: [90 - currentPitchDeg, p.id === 'FOOD_SPREAD' ? 0.90 : 0.4]
-      };
-      const top = pickTopRule(p.scene, currentStyle, 'LIVE', vals, liveActiveRuleId);
-      const topId = top ? top.id : null;
-      if (!topId) {
-        liveActiveRuleId = null;
-        livePendingRuleId = null;
-        livePendingTicks = 0;
-        return;
-      }
-      if (topId !== livePendingRuleId) {
-        livePendingRuleId = topId;
-        livePendingTicks = 0;
-      }
-      livePendingTicks++;
-      if (livePendingTicks >= 3) liveActiveRuleId = topId;
+        '센서를 껐어요. 아래 버튼으로 다시 켜거나 막대를 움직여 연습하세요.';
     }
 
     function renderLiveTab() {
       const p = PRESETS.find(x => x.id === livePresetId) || PRESETS[0];
       const st = getPitchAction(currentPitchDeg, p.targetPitch, p.tol);
-      const rollAbs = Math.abs(currentRollDeg);
-      const rollOk = rollAbs <= 2.0;
-
-      document.getElementById('liveHeroDeg').textContent = `${Math.round(currentPitchDeg)}°`;
-      document.getElementById('liveHeroUnit').textContent = p.tiltWord;
-      const pill = document.getElementById('liveHeroStatus');
-      pill.textContent = (st.ok && rollOk) ? '딱 좋아요 ✓' : st.word;
-      pill.classList.toggle('warn', !st.ok || !rollOk);
-
-      const low = Math.max(0, p.targetPitch - p.tol);
-      const high = Math.min(90, p.targetPitch + p.tol);
-      document.getElementById('liveHeroRef').textContent =
-        `목표 ${low}°~${high}° · 좌우 수평 ${rollAbs.toFixed(1)}° (${rollOk ? '반듯함' : '수평 조정 필요'})`;
-
-      let lead = st.cue;
-      if (liveActiveRuleId) {
-        const r = COACH_RULES.find(x => x.id === liveActiveRuleId);
-        if (r) lead = `${r.cue} (${r.reason})`;
-      }
-      document.getElementById('liveHeroLead').textContent = lead;
-
-      document.getElementById('liveActionTitle').textContent = p.handPoseTitle;
-      document.getElementById('liveActionSub').textContent = p.handPoseSub;
-
-      document.getElementById('livePostureSvgBox').innerHTML = buildBodyPostureSvg(p, currentPitchDeg, false);
-      document.getElementById('liveRangeChartBox').innerHTML =
-        buildAngleRangeChartSvg(st.cue, currentPitchDeg, p.targetPitch, p.tol);
-      document.getElementById('liveSpiritLevelBox').innerHTML = buildSpiritLevelSvg(currentRollDeg);
-
-      document.getElementById('liveKvList').innerHTML = `
-        <li class="kv-item">
-          <span class="kv-key">권장 배율</span>
-          <span class="kv-val">${p.zoomLabel}</span>
-        </li>
-        <li class="kv-item">
-          <span class="kv-key">빛·자리 팁</span>
-          <span class="kv-val">${p.seatLabel}</span>
-        </li>
-        <li class="kv-item">
-          <span class="kv-key">Z 폴드8 팁</span>
-          <span class="kv-val">${p.foldShort}</span>
-        </li>
-      `;
+      const rollOk = Math.abs(currentRollDeg) <= 2.0;
+      const word = !st.ok ? st.word : (rollOk ? st.word : (currentRollDeg > 0 ? '왼쪽으로 돌리세요 ↺' : '오른쪽으로 돌리세요 ↻'));
+      document.getElementById('liveHeroStatus').textContent = word;
+      document.getElementById('liveHeroLead').textContent = `${p.handPoseTitle}.`;
+      document.getElementById('liveAngleBox').innerHTML = buildAngleSvg(p, currentPitchDeg, currentRollDeg, st.ok, rollOk);
     }
 
     initApp();
