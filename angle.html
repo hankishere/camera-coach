@@ -19,16 +19,16 @@ h1,p{margin:0}
 /* #frame 안이 갤럭시 카메라로 찍히는 범위. 바깥은 어둡게 덮는다 */
 #frame{position:fixed;overflow:visible;pointer-events:none;box-shadow:0 0 0 200vmax rgba(0,0,0,.6)}
 #guide{position:absolute;left:0;top:0}
-#zoom{font-size:1rem;font-weight:600;margin-bottom:4px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+#info{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}#info:has(#count:empty){display:none}
 #ui{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px;pointer-events:none;
 padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
-.p{background:var(--panel);border-radius:16px;padding:12px 16px;max-width:34rem;width:100%;margin:0 auto;max-height:38vh;overflow:auto;pointer-events:auto}
+.p{background:var(--panel);border-radius:16px;padding:10px 16px;max-width:34rem;width:100%;margin:0 auto;max-height:38vh;overflow:auto;pointer-events:auto}
 #aim{font-size:1.25rem;font-weight:700;line-height:1.35}#aim b{color:var(--goal)}
-#low{display:flex;gap:12px;align-items:center}#low>div{flex:1;min-width:0}#count{color:var(--sub);font-size:.875rem}#low svg{flex:0 0 76px;width:76px;height:76px}
+#low{display:flex;gap:12px;align-items:center}#low>div{flex:1;min-width:0}#count{color:var(--sub);font-size:.9375rem;font-weight:600}#low svg{flex:0 0 76px;width:76px;height:76px}
 #word{font-size:1.5rem;font-weight:700;line-height:1.3;color:var(--now)}#word.idle{color:var(--ink)}.ok #word{color:var(--goal)}
 #tip{color:var(--sub)}.ok #tip{color:var(--ink)}
 button{font-family:inherit;font-size:1.125rem;font-weight:600;line-height:1.3;min-height:52px;width:100%;margin-top:8px;border:0;padding:8px 14px;border-radius:12px;background:#1b7a3e;color:#fff}
-#next{flex:0 0 auto;width:auto;max-width:42%;margin:0}#back{display:block;width:auto;min-height:44px;margin:0 0 0 -8px;padding:4px 8px;background:none;color:var(--sub);font-size:1rem;text-decoration:underline}
+#next{flex:0 0 auto;width:auto;max-width:42%;margin:0}#back{display:block;width:auto;min-height:44px;flex:none;margin:-10px -8px -10px 0;padding:4px 8px;background:none;color:var(--sub);font-size:1rem;text-decoration:underline}
 .move #word{color:var(--ink);font-size:1.25rem}.move #side{display:none}.move.ok #word{color:var(--goal)}
 :focus-visible{outline:3px solid var(--goal);outline-offset:2px}
 @media (max-height:30rem) and (orientation:landscape){#ui{flex-direction:row;align-items:flex-end}.p{flex:0 1 31%;margin:0;max-height:92vh}#aim{font-size:1.125rem}#word{font-size:1.25rem}#low svg{display:none}#low{flex-wrap:wrap}#low>div{flex:1 1 100%}#next{width:100%;max-width:none}}
@@ -39,9 +39,9 @@ button{font-family:inherit;font-size:1.125rem;font-weight:600;line-height:1.3;mi
 <video id="cam" playsinline muted autoplay hidden></video>
 <div id="frame" aria-hidden="true"><canvas id="guide"></canvas></div>
 <div id="ui">
-  <div class="p"><p id="zoom" hidden></p><p id="count" hidden></p><h1 id="aim"></h1></div>
-  <div class="p"><div id="low"><svg id="side" viewBox="0 0 100 100" role="img" aria-label="옆에서 본 폰. 빨강이 지금, 초록이 목표"></svg>
-    <div><p id="word" class="idle" role="status">폰을 들어 보세요</p><p id="tip"></p></div><button id="next" type="button" hidden></button></div><button id="back" type="button" hidden>앞 동작 다시</button>
+  <div class="p" id="top"><div id="info"><p id="count"></p><button id="back" type="button" hidden>앞 동작 다시</button></div><h1 id="aim"></h1></div>
+  <div class="p" id="bot"><div id="low"><svg id="side" viewBox="0 0 100 100" role="img" aria-label="옆에서 본 폰. 빨강이 지금, 초록이 목표"></svg>
+    <div><p id="word" class="idle" role="status">폰을 들어 보세요</p><p id="tip"></p></div><button id="next" type="button" hidden></button></div>
     <p id="note" hidden></p><button id="on" type="button" hidden>카메라와 센서 켜기</button></div>
 </div>
 <script>
@@ -71,10 +71,10 @@ const flat=d=>Math.max(.03,Math.cos(Math.min(90,d)*Math.PI/180)); // 화면 가�
 let pitch=null,roll=0,was=false,stream=null,live=false,listening=false;
 
 const b=(t)=>{const n=document.createElement("b");n.textContent=t;return n;};
-const AFTER=()=>told?`갤럭시 카메라를 ${told}배로 맞추고 그대로 찍으세요.`:"갤럭시 카메라를 켜고 그대로 찍으세요.";
+const AFTER=()=>told?`갤럭시 카메라를 ${told}배로 맞추고, 네 가장자리를 확인한 뒤 찍으세요.`:"갤럭시 카메라를 켜고, 네 가장자리를 확인한 뒤 찍으세요.";
 const boxed=s=>s.h!=null&&s.r!=null&&s.m!=="around"&&!((s.m==="up"||s.m==="down")&&STEPS[at+1]?.m==="tilt"); // 높이는 뒤의 기울이기에서 테두리로 맞춘다
 function enter(i){at=i;done=false;was=false;const s=cur(),a=$("aim"),later=STEPS[i+1];a.textContent="";document.body.classList.toggle("move",!isTilt());document.body.classList.remove("ok");
-  $("count").hidden=STEPS.length<2;$("count").textContent=`${STEPS.length}개 중 ${i+1}번째 · ${isTilt()?"기울이기":"옮기기"}`;$("back").hidden=!i;
+  $("count").textContent=[told===.6?"0.6배로 찍을 사진 (이 화면은 1배)":told?`${told}배로 찍을 사진`:"",STEPS.length>1?`${STEPS.length}개 중 ${i+1}번째`:""].filter(Boolean).join(" · ");$("back").hidden=!i;
   kind=isTilt()?s.kind:"none";goal=isTilt()?s.goal:85;
   $("next").hidden=isTilt();$("next").textContent=later?"맞췄어요, 다음":"맞췄어요";$("word").className="idle";
   if(isTilt()){
@@ -86,25 +86,30 @@ function enter(i){at=i;done=false;was=false;const s=cur(),a=$("aim"),later=STEPS
     const size=s.m==="back"||s.m==="closer";
     a.append(josa(s.n,"이 ","가 "),b(size&&later?"초록 네모와 같은 크기면":"초록 네모에 꼭 맞으면")," 멈추세요");
     $("word").textContent=size?"네모보다 크면 뒤로, 작으면 앞으로":s.m==="place"||s.m==="zoom"?"폰을 조금씩 옮겨 네모에 넣으세요":"네모보다 아래면 폰을 내리고, 위면 올리세요";
-    $("tip").textContent=size?(later?"자리는 달라도 돼요. 크기만 맞추세요.":"폰을 통째로 앞뒤로 옮기세요."):s.m==="place"?"":s.m==="zoom"?"크기는 배율로 이미 맞췄어요. 자리만 맞추세요.":"폰을 기울이지 말고 통째로 옮기세요.";
+    $("tip").textContent=size?(later?"크기만 맞추면 돼요.":"폰을 통째로 앞뒤로 옮기세요."):s.m==="place"?"":s.m==="zoom"?"크기는 배율로 이미 맞췄어요. 자리만 맞추세요.":"폰을 기울이지 말고 통째로 옮기세요.";
   }else{
     if(s.c)a.append(s.c);else a.append(b(s.n)," 모습이 달라지는지 보면서 옮기세요");
     $("word").textContent=s.m==="around"?`${s.d?s.d+"으로":"옆으로"} 돌아가세요 ${s.d==="왼쪽"?"←":"→"}`:{up:"폰을 통째로 올리세요 ↑",down:"폰을 통째로 내리세요 ↓",back:"한 걸음 물러나세요",closer:"한 걸음 다가가세요",place:"폰을 조금씩 옮기세요",zoom:"제자리에서 이 크기를 기억하세요"}[s.m];
     $("tip").textContent=s.m==="around"?josa(s.n,"을","를")+" 계속 화면 가운데에 두세요.":later&&(s.m==="up"||s.m==="down")?"높이는 다음에 초록 테두리로 한 번 더 맞춰요.":"";
   }
   if(wide&&innerWidth<innerHeight)$("tip").textContent+=" 가로 사진이니 자동 회전을 켜고 폰을 눕히세요.";
-  place();status();draw();}
+  botH=0;status();place();draw();}
 $("next").onclick=()=>{if(at<STEPS.length-1)return enter(at+1);done=true;$("next").hidden=true;document.body.classList.add("ok");$("word").className="";$("word").textContent="이 모습을 기억하세요 ✓";$("tip").textContent=AFTER();};
 $("back").onclick=()=>enter(at-1);
 
 /* 2026-12-15 행크 폰 실측: 화면 1248x1720에 꽉 채운 이 영상에서 갤럭시 1배 사진의 폭은 가운데 1248/1.35 픽셀만큼이었다.
    영상 설정(1280x960)을 바꾸면 범위가 달라지니 다시 재야 한다. */
+const LOWER=.03; // 같은 자리에서 갤럭시 1배 사진은 이 영상보다 아래를 약 3% 더 담는다(50/1664, 배율에 비례)
 const photoPart=a=>1248/1.35/Math.max(1248,1720*a); // 세로 영상 폭 가운데 갤럭시 1배 사진이 차지하는 비율
-function place(){const W=innerWidth,H=innerHeight,tall=H>=W,f=tall?Math.min(W,H*.75):Math.min(H,W*.75),fw=tall?f:f*4/3,fh=tall?f*4/3:f;
+/* 글 상자가 사진에 찍힐 곳을 가리지 않게, 틀을 위아래 글 상자 사이에 놓는다. 글이 길어지면 틀은 화면의 절반까지만 줄인다. */
+let botH=0,topH=0,CX=0,CY=0;
+function place(){const W=innerWidth,H=innerHeight,tall=H>=W,t=$("top").getBoundingClientRect(),b=$("bot").getBoundingClientRect();botH=Math.max(botH,b.height);
+  const a0=t.bottom+8,a1=b.bottom-botH-8,free=tall?Math.max(H*.5,a1-a0):H,f=tall?Math.min(W,free*.75):Math.min(H,W*.75)*.8,fw=tall?f:f*4/3,fh=tall?f*4/3:f;
+  CX=W/2;CY=tall?Math.max(fh/2,Math.min(H-fh/2,(a0+a1)/2)):H/2;
   const put=(n,w,h,x,y)=>{n.style.width=w+"px";n.style.height=h+"px";n.style.left=x+"px";n.style.top=y+"px";};
-  put($("frame"),fw,fh,(W-fw)/2,(H-fh)/2);
+  put($("frame"),fw,fh,CX-fw/2,CY-fh/2);
   const v=$("cam"),vw=v.videoWidth||3,vh=v.videoHeight||4,a=Math.min(vw,vh)/Math.max(vw,vh),short=f/photoPart(a)*zoom,w=vw<=vh?short:short/a,h=vw<=vh?short/a:short;
-  put(v,w,h,(W-w)/2,(H-h)/2);
+  put(v,w,h,CX-w/2,CY-h/2-(tall?fh*LOWER*zoom:0));
   const s=cur(),rw=fw*(s.w?s.w/100:.52);ringW=rw;let sq=null;
   if(!isTilt()&&boxed(s)){let bh=fh*s.h/100,bw=bh*s.r;const k=Math.min(1,fw*.94/bw);bw*=k;bh*=k;
     sq=[Math.max(0,Math.min(fw-bw,fw*s.at[0]/100-bw/2)),Math.max(0,Math.min(fh-bh,fh*s.at[1]/100-bh/2)),bw,bh];}
@@ -127,7 +132,7 @@ function side(now,ok){const pt=(r,d)=>(50+r*Math.cos(d*Math.PI/180)).toFixed(1)+
   $("side").innerHTML=(pitch==null||Math.abs(a-c)<1?"":w(-90)+w(90))+(pitch==null?"":`<rect x="46" y="18" width="8" height="64" rx="3" fill="var(--${ok?"goal":"now"})" transform="rotate(${a.toFixed(1)} 50 50)"/>`)
     +`<rect x="42" y="14" width="16" height="72" rx="6" fill="none" stroke="var(--goal)" stroke-width="4" transform="rotate(${c} 50 50)"/>`;}
 function drawing(now){ // 카메라를 못 쓸 때만 보이는 그림. 실제 기울기대로 윗면 모양이 바뀐다
-  const W=innerWidth,H=innerHeight,r=ringW/2*.94,x=W/2,y=H/2,k=flat(now),h=r*1.9*Math.sin(Math.min(90,now)*Math.PI/180);
+  const W=innerWidth,H=innerHeight,r=ringW/2*.94,x=CX,y=CY,k=flat(now),h=r*1.9*Math.sin(Math.min(90,now)*Math.PI/180);
   $("cup").setAttribute("viewBox",`0 0 ${W} ${H}`);
   $("cup").innerHTML=live||kind!=="round"?"":`<path d="M${x-r} ${y}L${x-r*.78} ${y+h}A${r*.78} ${r*.78*k} 0 0 0 ${x+r*.78} ${y+h}L${x+r} ${y}Z" fill="#b9745c"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*k}" fill="#f2bf4b" stroke="var(--now)" stroke-width="3" stroke-dasharray="7 5"/>`;}
 function draw(){
@@ -135,7 +140,7 @@ function draw(){
   const now=pitch??goal,seen=pitch!=null,tol=was?6:4,ok1=seen&&Math.abs(now-goal)<=tol,ok2=seen&&Math.abs(roll)<=(was?4:3),ok=ok1&&ok2;
   if(seen){$("word").className="";$("word").textContent=!ok1?(now<goal?"더 세우세요 ↑":"더 숙이세요 ↓"):!ok2?(roll>0?"왼쪽으로 돌리세요 ↺":"오른쪽으로 돌리세요 ↻"):"기울기 딱 좋아요 ✓";
     $("tip").textContent=!ok1?"빨간 폰을 초록 폰에 맞추세요.":!ok2?"기울기는 맞았어요. 좌우만 맞추세요."
-      :kind==="round"&&live?(goal===0?"초록 테두리에 겹치면 기억하세요. 치우쳐 보이면 폰을 그쪽으로 옮기세요.":"초록 테두리에 겹치면 기억하세요. 아래로 치우치면 폰을 내리고, 위면 올리세요.")
+      :kind==="round"&&live?(goal===0?"초록 테두리에 겹치게 폰을 옮기세요.":"테두리보다 아래면 폰을 내리고, 위면 올리세요.")
       :"이 모습을 기억하세요. "+AFTER();}
   document.body.classList.toggle("ok",ok);if(ok&&!was&&navigator.vibrate&&navigator.userActivation?.hasBeenActive)navigator.vibrate(60);was=ok;
   side(now,ok1);drawing(seen?now:45);
@@ -155,15 +160,17 @@ async function sensor(){if(listening)return;const D=window.DeviceOrientationEven
   try{if(typeof D.requestPermission==="function"&&await D.requestPermission()!=="granted")return;}catch(e){return;}
   listening=true;window.addEventListener("deviceorientation",read);}
 let tried=false;
-function status(){const c=live,s=pitch!=null||!isTilt();$("on").hidden=c&&s;$("note").hidden=c&&s||!tried;
+function status(){const old=$("on").hidden+$("note").hidden,c=live,s=pitch!=null||!isTilt();$("on").hidden=c&&s;$("note").hidden=c&&s||!tried;
   $("on").textContent=c?"센서 켜기":s?"카메라 켜기":"카메라와 센서 켜기";
-  $("note").textContent=c?"센서 신호가 없어요. 휴대폰 크롬의 사이트 설정에서 ‘동작 센서’를 허용해 주세요.":s?"카메라가 막혀 있어요. 사이트 설정에서 ‘카메라’를 허용하면 진짜 화면이 나와요.":"휴대폰 크롬에서 열고, 사이트 설정에서 ‘카메라’와 ‘동작 센서’를 허용해 주세요.";}
+  $("note").textContent=c?"센서 신호가 없어요. 휴대폰 크롬의 사이트 설정에서 ‘동작 센서’를 허용해 주세요.":s?"카메라가 막혀 있어요. 사이트 설정에서 ‘카메라’를 허용하면 진짜 화면이 나와요.":"휴대폰 크롬에서 열고, 사이트 설정에서 ‘카메라’와 ‘동작 센서’를 허용해 주세요.";
+  if(old!==$("on").hidden+$("note").hidden){botH=0;place();}}
 async function start(){await Promise.all([camera(),sensor()]);setTimeout(()=>{status();draw();},1500);}
 $("on").onclick=()=>{tried=true;start();};
 /* 갤럭시 카메라로 넘어가면 카메라를 바로 놓아 준다 */
 document.addEventListener("visibilitychange",()=>{if(document.hidden)off();else camera();});
-window.addEventListener("pagehide",off);window.addEventListener("resize",()=>{place();draw();});$("cam").addEventListener("resize",place);$("cam").addEventListener("loadedmetadata",place);window.addEventListener("hashchange",()=>location.reload());
-$("zoom").hidden=!told;$("zoom").textContent=told===.6?"0.6배로 찍을 사진이에요. 이 화면은 1배예요.":`${told}배로 찍을 사진이에요. 이 화면도 ${told}배예요.`;enter(0);start();
+window.addEventListener("pagehide",off);window.addEventListener("resize",()=>{botH=0;place();draw();});$("cam").addEventListener("resize",place);$("cam").addEventListener("loadedmetadata",place);window.addEventListener("hashchange",()=>location.reload());
+enter(0);start();
+new ResizeObserver(()=>{if(!botH||$("bot").offsetHeight>botH+1||$("top").offsetHeight!==topH){topH=$("top").offsetHeight;place();draw();}}).observe($("bot"));
 </script>
 </body>
 </html>
