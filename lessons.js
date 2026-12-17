@@ -208,26 +208,26 @@
   L.HALF_PORTRAIT = {
     bg: { t: '상대 뒤에 빈 벽이나 커튼이 오게 앉아요', how: '앉기 전에 상대 자리 뒤를 먼저 보세요. 메뉴판과 다른 손님이 보이면 방향을 돌리거나 자리를 바꿔요.',
       bad: ['뒤가 먼저 보여요', () => shot(cafe({ clutter: 1 }) + person({ x: 75, y: 92, s: .95 }))], good: ['뒤가 조용해 얼굴이 보여요', () => shot(calmCafe + person({ x: 88, y: 92, s: .95 }))] },
-    light: { t: '창문은 등 뒤가 아니라 얼굴 옆에', how: '상대 얼굴 옆이나 앞에 창문이 오게 자리를 바꾸세요. 못 바꾸면 얼굴을 누르고 ☀️를 오른쪽으로 밀어요.', top: 1,
-      bad: ['창문이 뒤라 얼굴이 까매요', () => shot(cafe({ window: 'back', wall: '#8d8478' }) + person({ x: 75, y: 70, s: 1.15, lit: 'back' }))], good: ['옆 창빛에 얼굴이 살아나요', () => shot(cafe({ window: 'left' }) + person({ x: 84, y: 70, s: 1.15, lit: 'left' }))] },
-    angle: { t: '내 눈높이가 아니라 상대 눈높이에서', how: '팔꿈치를 테이블에 대고 폰을 벽처럼 세우세요. 서서 내려찍으면 머리만 커져요.', side: 1,
-      bad: ['위에서 찍어 머리만 커요', () => shot(cafe() + person({ x: 75, y: 74, s: 1.2, high: 1 }))], good: ['같은 높이라 비율이 자연스러워요', () => shot(cafe() + person({ x: 75, y: 66, s: 1.2 }))] },
-    place: { t: '얼굴만 말고 손과 공간까지 담아요', how: '테이블 위의 손까지 넣고, 얼굴은 한가운데에서 조금 비켜 두세요. 눈을 한 번 누르고 찍어요.',
-      bad: ['너무 당겨 어딘지 몰라요', () => shot(calmCafe + person({ x: 75, y: 92, s: 2.1 }))], good: ['손과 장소가 같이 보여요', () => shot(calmCafe + person({ x: 92, y: 88, s: .95 }) + deskHands + hands(92, 168), { grid: 1, tap: [92, 90, 20] })] },
+    light: { t: '창문은 등 뒤가 아니라 얼굴 앞이나 옆에', how: '창의 부드러운 빛이 얼굴 앞이나 옆에서 오게 앉으세요. 천장 조명 바로 아래, 강한 옆빛, 노란 등과 창빛이 섞인 자리는 피해요. 못 바꾸면 얼굴을 누르고 ☀️를 오른쪽으로 밀어요.', top: 1,
+      bad: ['창문이 뒤라 얼굴이 까매요', () => shot(cafe({ window: 'back', wall: '#8d8478' }) + person({ x: 75, y: 70, s: 1.15, lit: 'back' }))], good: ['부드러운 창빛에 얼굴이 살아나요', () => shot(cafe({ window: 'left' }) + person({ x: 84, y: 70, s: 1.15, lit: 'left' }))] },
+    angle: { t: '기본은 상대 눈높이예요', how: '팔꿈치를 테이블에 대고 폰을 벽처럼 세우세요. 살짝 위에서 찍을 때는 상대 몸을 조금 돌려요. 아래에서 올려 찍는 건 피하세요.', side: 1,
+      bad: ['너무 위에서 찍어 머리만 커요', () => shot(cafe() + person({ x: 75, y: 74, s: 1.2, high: 1 }))], good: ['같은 높이라 비율이 자연스러워요', () => shot(cafe() + person({ x: 75, y: 66, s: 1.2 }))] },
+    place: { t: '얼굴만 말고 손과 공간까지 담아요', how: '테이블 위의 손까지 넣고, 카메라를 보면 얼굴을 가운데에 두세요. 얼굴을 크게 담을 때는 1m 넘게 물러나 2~3배로 당겨요. 눈을 한 번 누르고 찍어요.',
+      bad: ['너무 당겨 어딘지 몰라요', () => shot(calmCafe + person({ x: 75, y: 92, s: 2.1 }))], good: ['손과 장소가 같이 보여요', () => shot(calmCafe + person({ x: 75, y: 88, s: .95 }) + deskHands + hands(75, 168), { tap: [75, 90, 20] })] },
     mood: { t: '창밖을 보게 하고, 보는 쪽을 비워요', how: '"저기 봐봐" 하고 시선을 돌린 순간에 찍으세요. 얼굴을 한쪽에 두고 보는 쪽을 넓게 남겨요.',
-      bad: ['가운데에서 카메라만 봐요', () => shot(cafe() + person({ x: 75, y: 74, s: 1.15 }))], good: ['시선 쪽에 여백이 있어요', () => shot(cafe({ window: 'left', wall: '#e8d9c0' }) + person({ x: 104, y: 78, s: 1.05, lit: 'left', look: 'side', cloth: '#f4ead8' }))] }
+      bad: ['보는 쪽이 막혀 답답해요', () => shot(cafe({ window: 'left', wall: '#e8d9c0' }) + person({ x: 40, y: 78, s: 1.05, lit: 'left', look: 'side', cloth: '#f4ead8' }))], good: ['시선 쪽에 여백이 있어요', () => shot(cafe({ window: 'left', wall: '#e8d9c0' }) + person({ x: 104, y: 78, s: 1.05, lit: 'left', look: 'side', cloth: '#f4ead8' }))] }
   };
   L.FULL_PORTRAIT = {
     bg: { t: '뒤가 단순한 벽이나 길을 골라요', how: '간판과 주차된 차가 없는 쪽을 등지게 하세요. 머리 뒤로 기둥이 지나가면 한 걸음만 옆으로 옮겨요.',
       bad: ['간판과 기둥이 겹쳐요', () => shot(street({ extra: '<path d="M75 0V128" stroke="#5b6066" stroke-width="7"/><rect x="2" y="66" width="42" height="18" fill="#c8372e"/><rect x="106" y="50" width="42" height="18" fill="#2f6fa3"/><rect x="104" y="104" width="50" height="26" rx="8" fill="#5f6873"/>' }) + full({ x: 75, foot: 186, h: 138, leg: .54 }))], good: ['사람만 또렷해요', () => shot('<rect width="150" height="200" fill="#c9b79c"/><rect y="150" width="150" height="50" fill="#a9a59c"/>' + full({ x: 84, foot: 186, h: 138, leg: .54 }))] },
-    light: { t: '해를 등지게 하지 말고 밝은 그늘로', how: '건물 그늘 끝처럼 밝지만 햇빛이 바로 닿지 않는 곳에 세우세요. 얼굴 그림자가 사라져요.', top: 1,
+    light: { t: '해를 등지게 하지 말고 밝은 그늘로', how: '실무 팁: 건물 그늘 끝처럼 밝지만 햇빛이 바로 닿지 않는 곳에 세우세요. 얼굴 그림자가 사라져요.', top: 1,
       bad: ['해가 뒤라 사람이 까매요', () => shot(street({ sky: '#f4ead0', sun: [100, 44] }) + full({ x: 75, foot: 188, h: 146, leg: .54, lit: 'back' }))], good: ['그늘에서 색이 고르게 나와요', () => shot(street({ ground: '#a9a59c' }) + full({ x: 75, foot: 188, h: 146, leg: .54 }))] },
     angle: { t: '폰을 내 배꼽 높이로 내려요', how: '폰을 배꼽 앞까지 내리고 벽처럼 세우세요. 눈높이에서 내려찍으면 다리가 짧아져요.', side: 1,
       bad: ['위에서 찍어 다리가 짧아요', () => shot(street({ hz: 92 }) + full({ x: 75, foot: 180, h: 130, leg: .39, head: .098 }))], good: ['다리가 길어 보여요', () => shot(street({ hz: 146 }) + full({ x: 75, foot: 190, h: 156, leg: .57, head: .054 }))] },
     place: { t: '발끝을 화면 맨 아래에 붙여요', how: '머리와 발끝이 다 들어왔는지 먼저 보세요. 발 아래 바닥은 조금만 남기면 키가 커 보여요.',
       bad: ['발 아래 바닥이 너무 넓어요', () => shot(street({ hz: 108 }) + full({ x: 75, foot: 146, h: 108, leg: .52 }), { grid: 1 })], good: ['발끝이 아래에 붙었어요', () => shot(street({ hz: 138 }) + full({ x: 75, foot: 192, h: 146, leg: .55 }), { grid: 1 })] },
-    mood: { t: '걷는 순간을, 한쪽을 비워서', how: '"저기까지 걸어가 봐" 하고 여러 장 찍으세요. 걷는 방향 앞쪽을 넓게 남겨요.',
-      bad: ['가운데 차렷 자세예요', () => shot(street() + full({ x: 75, foot: 184, h: 138, leg: .53 }))], good: ['걷는 쪽에 여백이 있어요', () => shot(street({ sky: '#f3dfc4', b1: '#e2c49c', b2: '#cfa97e', ground: '#cbb193' }) + full({ x: 102, foot: 188, h: 122, leg: .56, walk: 1 }))] }
+    mood: { t: '걷는 순간을, 한쪽을 비워서', how: '"저기까지 걸어가 봐" 하고 걷는 방향 앞쪽을 넓게 남겨요. 촬영 기술: 걷는 동안 여러 장 이어서 찍으세요.',
+      bad: ['차렷 자세로 서 있어요', () => shot(street() + full({ x: 75, foot: 184, h: 138, leg: .53 }))], good: ['걷는 쪽에 여백이 있어요', () => shot(street({ sky: '#f3dfc4', b1: '#e2c49c', b2: '#cfa97e', ground: '#cbb193' }) + full({ x: 102, foot: 188, h: 122, leg: .56, walk: 1 }))] }
   };
   L.FOOD_SINGLE = {
     bg: { t: '접시 뒤에 테이블만 남겨요', how: '폰을 천천히 높이 들어 보세요. 창밖과 옆자리가 화면에서 사라지면 멈춰요. 휴지와 반찬 그릇은 옆으로 치워요.',
@@ -236,8 +236,8 @@
       bad: ['폰 그림자가 덮었어요', () => shot(wood(0, '#94663d') + dish(75, 108, 60, .66) + '<path d="M40 60H124V200H30Z" fill="#20130a" opacity=".5"/>', { shade: .12 })], good: ['옆빛에 윤기가 살아나요', () => shot(wood(0, '#b98a60') + '<path d="M0 0H60L120 200H0Z" fill="#fff4cc" opacity=".32"/>' + dish(75, 108, 60, .66, { lit: 'left' }))] },
     angle: { t: '책을 내려다보듯 절반만 숙여요', how: '앉은 자리에서 폰을 절반만 숙이세요. 너무 세우면 음식은 납작하고 뒤쪽만 보여요.', side: 1,
       bad: ['너무 세워서 뒤가 다 보여요', () => shot(cafe({ clutter: 1 }) + `<rect y="112" width="150" height="88" fill="#a87850"/>` + dish(75, 146, 56, .2))], good: ['윗면과 높이가 같이 보여요', () => shot(wood(0) + dish(75, 108, 62, .66))] },
-    place: { t: '가운데 말고 살짝 옆으로, 끝은 잘려도 돼요', how: '테이블만 보이면 조금 다가가 접시를 한쪽에 두세요. 접시 끝이 조금 잘리면 더 가까이 느껴져요.',
-      bad: ['멀고 테이블만 넓어요', () => shot(wood(0) + dish(75, 100, 32, .66), { grid: 1 })], good: ['가깝고 한쪽에 놓였어요', () => shot(wood(0) + dish(94, 116, 72, .66), { grid: 1 })] },
+    place: { t: '접시는 가운데에, 끝은 잘려도 돼요', how: '테이블만 보이면 조금 다가가 접시를 가운데에 두세요. 접시 끝이 조금 잘리면 더 가까이 느껴져요.',
+      bad: ['멀고 테이블만 넓어요', () => shot(wood(0) + dish(75, 100, 32, .66))], good: ['가깝고 가운데에 있어요', () => shot(wood(0) + dish(75, 108, 72, .66))] },
     mood: { t: '손이나 컵, 딱 하나만 곁들여요', how: '젓가락으로 집는 순간을 찍거나 커피잔을 귀퉁이에 걸치세요. 두 개가 넘으면 다시 어수선해져요.',
       bad: ['음식만 덩그러니 있어요', () => shot(wood(0) + dish(75, 104, 46, .66))], good: ['먹는 순간이 담겼어요', () => shot(wood(0, '#b98a60') + '<path d="M0 0H60L120 200H0Z" fill="#fff4cc" opacity=".28"/>' + dish(66, 92, 58, .66, { lit: 'left' }) + hand(112, 146, -14))] }
   };
@@ -262,8 +262,8 @@
       bad: ['창문이 뒤라 앞면이 어두워요', () => shot(`<rect width="150" height="200" fill="#8d8478"/><rect x="20" y="0" width="110" height="118" fill="#fffdf4"/><rect y="150" width="150" height="50" fill="#6b4a30"/>` + cake(75, 162, 84) + '<rect x="30" y="80" width="92" height="84" fill="#1c120a" opacity=".5"/>')], good: ['옆빛에 결이 보여요', () => shot(tableLow(150, '#efe5d3') + '<path d="M0 0H36L110 150H0Z" fill="#fff6cf" opacity=".6"/>' + cake(80, 162, 84, { lit: 'left' }))] },
     angle: { t: '폰을 케이크 높이까지 내려요', how: '폰 아래쪽을 테이블에 거의 붙이고 벽처럼 세우세요. 위에서 찍으면 층이 안 보여요.', side: 1,
       bad: ['위에서 찍어 층이 안 보여요', () => shot(wood(0) + cakeTop(75, 104))], good: ['층이 또렷하게 보여요', () => shot(tableLow() + cake(75, 162, 84))] },
-    place: { t: '케이크는 아래쪽에, 위는 비워요', how: '케이크를 한가운데에서 조금 내려 한쪽에 두세요. 크림이 보이는 앞면을 한 번 누르고 찍어요.',
-      bad: ['멀고 한가운데 있어요', () => shot(tableLow(118) + cake(75, 128, 40), { grid: 1 })], good: ['가깝고 위가 비어 있어요', () => shot(tableLow() + cake(92, 168, 78), { grid: 1, tap: [92, 140, 16] })] },
+    place: { t: '케이크는 아래쪽에, 위는 비워요', how: '케이크를 좌우 가운데에 두고 조금 아래로 내리세요. 크림이 보이는 앞면을 한 번 누르고 찍어요.',
+      bad: ['멀어서 작게 보여요', () => shot(tableLow(118) + cake(75, 128, 40))], good: ['가깝고 위가 비어 있어요', () => shot(tableLow() + cake(75, 168, 78), { tap: [75, 140, 16] })] },
     mood: { t: '한 입 먹은 다음에 찍어요', how: '포크로 한 입 떠낸 자리를 앞에 두세요. 새것보다 먹던 순간이 더 이야기 같아요.',
       bad: ['진열장 사진 같아요', () => shot(tableLow() + cake(75, 162, 70))], good: ['먹던 순간이 남았어요', () => shot(tableLow(150, '#efe5d3') + '<path d="M0 0H36L110 150H0Z" fill="#fff6cf" opacity=".5"/>' + cake(92, 162, 80, { lit: 'left', bite: 1, bg: '#f3ead6' }) + '<path d="M6 176L46 168M46 168l12 -5M46 168l13 -2M46 168l12 2" stroke="#d5d9dd" stroke-width="3" stroke-linecap="round"/>')] }
   };
@@ -271,12 +271,12 @@
   L.LANDSCAPE = {
     bg: { t: '주인공 하나를 고르고 뒤를 비워요', how: '나무, 배, 사람 중 하나를 고르세요. 옆으로 몇 걸음 옮겨 그 뒤에 하늘이나 바다만 남겨요.',
       bad: ['간판과 전선이 겹쳐요', () => shot(sea({ hz: 122, beach: 160 }) + '<path d="M0 34L150 48M0 46L150 58" stroke="#33383e" stroke-width="2"/><path d="M84 0V172" stroke="#5b6066" stroke-width="6"/><rect x="112" y="84" width="34" height="26" fill="#c8372e"/><path d="M129 110V170" stroke="#5b6066" stroke-width="4"/>' + tree(98, 172, 1.3))], good: ['나무 뒤가 비어 있어요', () => shot(sea({ hz: 122, beach: 160 }) + tree(100, 172, 1.3))] },
-    light: { t: '한낮을 피해 해가 낮을 때', how: '해 뜬 뒤 한 시간, 해 지기 전 한 시간이 가장 좋아요. 한낮이면 해를 등지고 찍으세요.',
+    light: { t: '한낮을 피해 해가 낮을 때', how: '실무 팁: 해 뜬 뒤 한 시간이나 해 지기 전 한 시간에 찍어 보세요. 한낮이면 해를 등지고 찍으세요.',
       bad: ['한낮이라 색이 날아갔어요', () => shot(sea({ hz: 128, sky: ['#f2f6f7', '#ffffff'], sun: [112, 24, 12], sea: '#a9c0c8', hill: '#b9c6ca', beach: 172, sand: '#f7f0de' }))], good: ['해가 낮아 색이 진해요', () => shot(sea({ hz: 128, sky: ['#6f7fb0', '#f7b47c'], sun: [104, 108, 13], sunC: '#fff0c0', sea: '#4a6387', hill: '#4d5675', beach: 172, sand: '#c99a72' }))] },
     angle: { t: '수평부터 맞추고 찍어요', how: '카메라 설정에서 격자와 수평 안내선을 켜세요. 안내선이 맞았을 때 찍으면 돼요.', side: 1,
       bad: ['바다가 기울었어요', () => shot(sea({ hz: 128, cloud: 1 }), { tilt: 7 })], good: ['수평선이 반듯해요', () => shot(sea({ hz: 128, cloud: 1 }))] },
-    place: { t: '수평선은 한가운데를 피해요', how: '하늘이 예쁘면 수평선을 아래 격자선에, 앞이 예쁘면 위 격자선에 맞추세요.',
-      bad: ['반으로 갈려 밋밋해요', () => shot(sea({ hz: 100, cloud: 1 }), { grid: 1 })], good: ['예쁜 하늘이 넓게 담겼어요', () => shot(sea({ hz: 134, cloud: 1 }), { grid: 1 })] },
+    place: { t: '하늘과 앞 풍경 중 예쁜 쪽을 넓게', how: '하늘이 예쁘면 하늘을, 앞이 예쁘면 땅을 넓게 담으세요. 격자선에 꼭 맞추거나 좌우를 억지로 똑같게 하지 않아도 돼요.',
+      bad: ['예쁜 하늘이 좁게 담겼어요', () => shot(sea({ hz: 62, cloud: 1 }))], good: ['예쁜 하늘이 넓게 담겼어요', () => shot(sea({ hz: 134, cloud: 1 }))] },
     mood: { t: '사람을 작게 넣어요', how: '상대를 멀리 세우고 뒷모습을 찍으세요. 사람이 작을수록 풍경이 커 보여요.',
       bad: ['엽서처럼 풍경만 있어요', () => shot(sea({ hz: 128, beach: 164 }))], good: ['장소에 이야기가 생겨요', () => shot(sea({ hz: 128, sky: ['#8b93bd', '#f5c79c'], sea: '#547396', hill: '#5d6885', beach: 162, sand: '#d6b188' }) + full({ x: 50, foot: 180, h: 48, leg: .54 }))] }
   };
@@ -287,8 +287,8 @@
       bad: ['조명이 섞여 누렇게 떠요', () => shot(room({ wall: '#e8c98a', floor: '#b07a3c', winC: '#dfe8ee', chair: [106, 178, 1.15] }) + '<circle cx="104" cy="14" r="9" fill="#fff6c8"/><circle cx="104" cy="14" r="22" fill="#ffe58a" opacity=".5"/>')], good: ['창빛이 바닥에 떨어져요', () => shot(room({ beam: 1, chair: [112, 178, 1.15] }))] },
     angle: { t: '폰을 숙이거나 젖히지 않아요', how: '가슴 높이에서 벽처럼 똑바로 세우세요. 문틀과 기둥이 격자 세로선과 나란하면 맞아요.', side: 1,
       bad: ['벽이 위로 쏠려 보여요', () => shot(room({ conv: .3, chair: [106, 178, 1.15] }))], good: ['벽과 창문이 곧게 섰어요', () => shot(room({ chair: [106, 178, 1.15] }))] },
-    place: { t: '벽을 정면으로 마주 보고 서요', how: '벽과 어깨가 나란해지게 서세요. 큰 가구는 격자의 세로선 위에 놓아요.',
-      bad: ['가운데 몰려 답답해요', () => shot(room({ win: false, chair: [75, 176, 1], plant: [46, 176, .8] }), { grid: 1 })], good: ['창문과 의자가 나눠 앉았어요', () => shot(room({ chair: [106, 178, 1.15] }), { grid: 1 })] },
+    place: { t: '벽을 정면으로 마주 보고 서요', how: '벽과 어깨가 나란해지게 서세요. 주인공이 하나면 가운데에 두어도 좋아요.',
+      bad: ['물건이 붙어 있어 답답해요', () => shot(room({ win: false, chair: [75, 176, 1], plant: [46, 176, .8] }))], good: ['창문과 의자가 따로 보여요', () => shot(room({ chair: [106, 178, 1.15] }))] },
     mood: { t: '물건은 적게, 빈 벽은 넓게', how: '주인공 하나만 아래쪽 구석에 두세요. 남은 빈 벽이 분위기를 만들어요.',
       bad: ['빈틈없이 찼어요', () => shot(room({ stuff: 1, chair: [75, 178, 1] }))], good: ['여백이 조용해요', () => shot(room({ win: false, wall: '#eadfcb', floor: '#c19a70', chair: [106, 184, .95] }) + '<path d="M0 26L84 66V150H0Z" fill="#fff6d6" opacity=".55"/><path d="M42 40V150M0 92H84" stroke="#eadfcb" stroke-width="5"/>')] }
   };
