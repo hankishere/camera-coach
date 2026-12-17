@@ -291,6 +291,23 @@
       color: var(--ink);
     }
 
+    .taste-tag {
+      display: inline-block;
+      padding: 0.125rem 0.625rem;
+      margin-bottom: 0.375rem;
+      border: 1.5px solid var(--accent);
+      border-radius: 999px;
+      color: var(--accent);
+      font-size: var(--fs-sub);
+      font-weight: 700;
+    }
+
+    .taste-box {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--muted);
+    }
+
     .sub-note {
       font-size: var(--fs-sub);
       color: var(--muted);
@@ -1019,7 +1036,7 @@
         handPoseSub: '하늘이 예쁘면 하늘을, 앞 풍경이 예쁘면 땅을 넓게 담으세요.',
         tiltWord: '수평 반듯하게 세움',
         heightZone: 'CHEST_UP',
-        seatLabel: '실무 팁: 해가 등 뒤나 옆 45°에 있을 때 색감이 선명해요',
+        seatLabel: '실무 팁: 해가 등 뒤나 옆 45°에 있을 때 찍어 보세요',
         conclusion: '좌우 수평만 반듯하게 맞춰도 야외 풍경이 훨씬 안정적으로 보여요.'
       },
       {
@@ -1213,6 +1230,19 @@
       if (lesson.top) return `<div class="diagram-box">${lessonTop(sceneId)}</div>`;
       return '';
     }
+    // 행크 취향은 연구 근거·트렌드와 섞이지 않게 늘 이름표를 붙여 따로 보여준다
+    const TASTE_TAG = '<span class="taste-tag">행크 취향</span>';
+    function lessonTitle(l) {
+      return `${l.taste ? TASTE_TAG : ''}<h2 class="card-h2">${l.t}</h2>`;
+    }
+    function lessonHow(l) {
+      return `<p class="card-desc">${l.how}</p>${l.also ? `<p class="card-desc">${l.also}</p>` : ''}`;
+    }
+    function tasteBox(sceneId) {
+      const list = (window.TASTE || {})[sceneId];
+      if (!list) return '';
+      return `<div class="taste-box">${TASTE_TAG}<ul class="step-list">${list.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+    }
     function renderLearn() {
       document.querySelectorAll('#learnSceneStrip [data-scene]').forEach(b =>
         b.setAttribute('aria-pressed', b.dataset.scene === learnScene ? 'true' : 'false'));
@@ -1221,8 +1251,8 @@
       const l = LESSONS[learnScene][learnTopic];
       const fig = (k, tag) => `<figure class="pair-item ${k}">${l[k][1]()}<figcaption><span class="pair-tag">${tag}</span><span class="pair-cap">${l[k][0]}</span></figcaption></figure>`;
       document.getElementById('learnCard').innerHTML =
-        `<h2 class="card-h2">${l.t}</h2><div class="pair">${fig('bad', '✕ 아쉬운 예')}${fig('good', '✓ 좋은 예')}</div>
-         <p class="card-desc">${l.how}</p>${lessonDiagram(learnScene, l)}`;
+        `${lessonTitle(l)}<div class="pair">${fig('bad', '✕ 아쉬운 예')}${fig('good', '✓ 좋은 예')}</div>
+         ${lessonHow(l)}${lessonDiagram(learnScene, l)}${tasteBox(learnScene)}`;
     }
 
     // 내 사진 점검 ---------------------------------------------------------
@@ -1258,8 +1288,9 @@
     // 배경이 좋은지는 앱이 재지 못한다. 직접 고른 답이 있을 때만 당길 범위를 보여준다.
     function syncBackgroundAdvice() {
       const p = report.appliedPreset, a = checkAnswers.bg, bad = a === 'bad';
-      const title = { bad: '배경부터 바꿔요', good: '지금 거리가 좋아요' }[a] || '주인공 말고 배경을 보세요';
+      const title = { bad: '배경부터 바꿔요', good: p.id === 'HALF_PORTRAIT' ? '지금 배경이 좋아요' : '지금 거리가 좋아요' }[a] || '주인공 말고 배경을 보세요';
       const lead = bad ? (p.scene === 'F' ? '당기기보다 폰을 더 높이 드는 게 먼저예요.' : '당기기보다 자리를 옮기는 게 먼저예요.')
+        : a && p.id === 'HALF_PORTRAIT' ? '이 배경은 그대로 두세요.'
         : a ? '더 당기지 않아도 돼요. 공간이 보이는 넓이를 그대로 두세요.'
         : '뒤와 앞에 눈에 띄는 것이 있나요? 아래 그림에서 비슷한 쪽을 골라요.';
       document.getElementById('coachHeroTitle').textContent = title;
@@ -1286,20 +1317,20 @@
         const fix = list.find(t => checkAnswers[t] === 'bad');
         const again = '<button type="button" class="btn-secondary" style="width:100%;margin-top:0.75rem;" onclick="restartCheck()">처음부터 다시 비교하기</button>';
         if (!fix) {
-          box.innerHTML = `<h2 class="card-h2">네 가지가 모두 좋은 쪽이에요 ✓</h2><p class="card-desc">지금 찍은 방법을 그대로 기억하세요. 다음에는 감성 그림을 하나 따라 해 보세요.</p>${again}`.replace('네 가지가', list.length === 5 ? '다섯 가지가' : '네 가지가');
+          box.innerHTML = `<h2 class="card-h2">네 가지가 모두 좋은 쪽이에요 ✓</h2><p class="card-desc">지금 찍은 방법을 그대로 기억하세요. 다음에는 감성 그림을 하나 따라 해 보세요.</p>${tasteBox(id)}${again}`.replace('네 가지가', list.length === 5 ? '다섯 가지가' : '네 가지가');
           return;
         }
         const l = LESSONS[id][fix];
-        box.innerHTML = `<p class="sub-note" style="margin:0;">다음 한 장은 이것만</p><h2 class="card-h2">${l.t}</h2>
+        box.innerHTML = `<p class="sub-note" style="margin:0;">다음 한 장은 이것만</p>${lessonTitle(l)}
           <div class="pair"><figure class="pair-item bad">${l.bad[1]()}<figcaption><span class="pair-tag">✕ 이번 사진</span><span class="pair-cap">${l.bad[0]}</span></figcaption></figure>
           <figure class="pair-item good">${l.good[1]()}<figcaption><span class="pair-tag">✓ 다음 사진</span><span class="pair-cap">${l.good[0]}</span></figcaption></figure></div>
-          <p class="card-desc">${l.how}</p>${lessonDiagram(id, l)}${again}`;
+          ${lessonHow(l)}${lessonDiagram(id, l)}${tasteBox(id)}${again}`;
         return;
       }
       const l = LESSONS[id][checkTopic], i = list.indexOf(checkTopic);
       const opt = k => `<button type="button" class="pair-item ${k}" aria-pressed="false" onclick="answerCheck('${k}')">${l[k][1]()}<span class="pair-cap" style="margin-top:0.5rem;">${l[k][0]}</span></button>`;
       box.innerHTML = `<p class="sub-note" style="margin:0;">${LESSON_TOPICS[checkTopic]} · ${list.length}개 중 ${i + 1}번째</p>
-        <h2 class="card-h2">내 사진은 어느 쪽에 가까워요?</h2>
+        ${l.taste ? TASTE_TAG : ''}<h2 class="card-h2">내 사진은 어느 쪽에 가까워요?</h2>
         <div class="pair">${opt('bad')}${opt('good')}</div>
         ${i > 0 ? '<button type="button" class="btn-secondary" style="width:100%;" onclick="backCheck()">이전 질문으로</button>' : ''}`;
     }
