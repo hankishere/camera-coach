@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#f7f8fa" id="metaThemeColor" />
+  <meta name="theme-color" content="#f6f3ee" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none';" />
@@ -12,22 +12,26 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>사진코치 · 갤럭시 Z 폴드8 촬영 코치</title>
   <style>
+    /* 색은 클로드 사진코치와 같이 쓴다: 따뜻한 회색 바탕, 먹색 버튼, 초록=좋은 예·고른 것, 주황빨강=아쉬운 예, 파랑=폰 시야 */
     :root {
-      --bg: #f7f8fa;
-      --card: #ffffff;
-      --surface: #eef1f5;
-      --ink: #1a1a1a;
-      --muted: #4b5563;
-      --line-ui: #758091;
-      --line-soft: #d5dce6;
-      --accent: #005ab5;
-      --accent-fg: #ffffff;
-      --accent-soft: #e6f0fa;
-      --ok-frame: #0072b2;
-      --warn-text: #b34700;
-      --warn-stroke: #d55e00;
-      --warn-soft: #fff1e8;
-      --stage-bg: #181c22;
+      --bg: #f6f3ee;
+      --card: #fffdfa;
+      --surface: #ece7df;
+      --ink: #1f1b16;
+      --muted: #5c544a;
+      --line-ui: #7d7468;
+      --line-soft: #ddd5c8;
+      --accent: #0b6e4f;
+      --accent-fg: #fffdfa;
+      --accent-soft: #e6f1ea;
+      --btn: #1f1b16;
+      --btn-fg: #fffdfa;
+      --see: #1f5fbf;
+      --ok-frame: #0b6e4f;
+      --warn-text: #b5400a;
+      --warn-stroke: #c2410c;
+      --warn-soft: #fbeee4;
+      --stage-bg: #1b1815;
       --fs-sub: 0.8125rem;
       --fs-body: 1rem;
       --fs-h2: 1.25rem;
@@ -36,41 +40,47 @@
 
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg: #121212;
-        --card: #1c1f24;
-        --surface: #262a31;
-        --ink: #f1f5f9;
-        --muted: #cbd5e1;
-        --line-ui: #8592a6;
-        --line-soft: #323842;
-        --accent: #56b4e9;
-        --accent-fg: #0b121c;
-        --accent-soft: rgba(86, 180, 233, 0.16);
-        --ok-frame: #56b4e9;
-        --warn-text: #ffb070;
-        --warn-stroke: #e69f00;
-        --warn-soft: rgba(230, 159, 0, 0.16);
-        --stage-bg: #0d0f12;
+        --bg: #171411;
+        --card: #211d19;
+        --surface: #2b2621;
+        --ink: #f0ebe4;
+        --muted: #b9b0a4;
+        --line-ui: #8f8679;
+        --line-soft: #3a342d;
+        --accent: #6fd0a5;
+        --accent-fg: #171411;
+        --accent-soft: rgba(111, 208, 165, 0.16);
+        --btn: #f0ebe4;
+        --btn-fg: #171411;
+        --see: #8ab8ff;
+        --ok-frame: #6fd0a5;
+        --warn-text: #ffab70;
+        --warn-stroke: #ffab70;
+        --warn-soft: rgba(255, 171, 112, 0.16);
+        --stage-bg: #0f0d0b;
         --fs-sub: 0.875rem;
       }
     }
 
     :root[data-theme="dark"] {
-      --bg: #121212;
-      --card: #1c1f24;
-      --surface: #262a31;
-      --ink: #f1f5f9;
-      --muted: #cbd5e1;
-      --line-ui: #8592a6;
-      --line-soft: #323842;
-      --accent: #56b4e9;
-      --accent-fg: #0b121c;
-      --accent-soft: rgba(86, 180, 233, 0.16);
-      --ok-frame: #56b4e9;
-      --warn-text: #ffb070;
-      --warn-stroke: #e69f00;
-      --warn-soft: rgba(230, 159, 0, 0.16);
-      --stage-bg: #0d0f12;
+      --bg: #171411;
+      --card: #211d19;
+      --surface: #2b2621;
+      --ink: #f0ebe4;
+      --muted: #b9b0a4;
+      --line-ui: #8f8679;
+      --line-soft: #3a342d;
+      --accent: #6fd0a5;
+      --accent-fg: #171411;
+      --accent-soft: rgba(111, 208, 165, 0.16);
+      --btn: #f0ebe4;
+      --btn-fg: #171411;
+      --see: #8ab8ff;
+      --ok-frame: #6fd0a5;
+      --warn-text: #ffab70;
+      --warn-stroke: #ffab70;
+      --warn-soft: rgba(255, 171, 112, 0.16);
+      --stage-bg: #0f0d0b;
       --fs-sub: 0.875rem;
     }
 
@@ -355,7 +365,7 @@
 
     #coachCanvas {
       display: block;
-      max-width: 100%;
+      max-width: min(100%, 45rem);
       max-height: 54dvh;
       width: auto;
       height: auto;
@@ -533,15 +543,29 @@
     /* 위 머리줄과 아래 고정 버튼에 가리지 않게 */
     #checkCard, #stageFrame { scroll-margin: 6.5rem 0 9.5rem; }
 
-    .topic-row {
+    /* 배울 내용 고르기: 카드 안에서 한 줄로 고르는 칸 */
+    .topic-seg {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 0.5rem;
-      margin: 1rem 0;
+      gap: 0.125rem;
+      margin: 0 0 1rem;
+      padding: 0.25rem;
+      background: var(--surface);
+      border-radius: 0.875rem;
     }
-    .topic-row .btn-secondary { padding: 0.5rem 0.25rem; }
-    @media (max-width: 22rem) {
-      .topic-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .topic-seg .btn-secondary {
+      min-height: 2.75rem;
+      padding: 0.5rem 0.125rem;
+      border: none;
+      border-radius: 0.625rem;
+      background: transparent;
+      color: var(--muted);
+    }
+    .topic-seg .btn-secondary[aria-pressed="true"] {
+      border: none;
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
     }
 
     .pair {
@@ -585,20 +609,20 @@
     .sv-limb { stroke-width: 10; }
     .sv-arm { stroke-width: 8; }
     .sv-torso, .sv-limb, .sv-arm, .sv-chair, .sv-table { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-    .sv-me .sv-torso, .sv-me .sv-limb, .sv-me .sv-arm { stroke: var(--accent); }
-    .sv-me .sv-head, .sv-mefill { fill: var(--accent); }
-    .sv-you .sv-torso, .sv-you .sv-limb, .sv-you .sv-arm { stroke: #8793a3; }
-    .sv-you .sv-head, .sv-youfill { fill: #8793a3; }
+    .sv-me .sv-torso, .sv-me .sv-limb, .sv-me .sv-arm { stroke: var(--see); }
+    .sv-me .sv-head, .sv-mefill { fill: var(--see); }
+    .sv-you .sv-torso, .sv-you .sv-limb, .sv-you .sv-arm { stroke: #8f8679; }
+    .sv-you .sv-head, .sv-youfill { fill: #8f8679; }
     .sv-chair { stroke: var(--line-ui); stroke-width: 4; opacity: .6; }
     .sv-table { stroke: #b08057; stroke-width: 5; }
     .sv-tablefill { fill: #c9a27c; }
     .sv-phone { fill: var(--ink); }
-    .sv-sight { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 5; fill: none; }
+    .sv-sight { stroke: var(--see); stroke-width: 2; stroke-dasharray: 5 5; fill: none; }
     .sv-food { fill: var(--warn-stroke); }
     .sv-hill { fill: #8fa698; }
     .sv-wall { stroke: #b08057; stroke-width: 6; }
     .sv-win { fill: #f2c14e; }
-    .sv-ray path { stroke: #e69f00; stroke-width: 3; fill: none; stroke-linecap: round; }
+    .sv-ray path { stroke: #d98a00; stroke-width: 3; fill: none; stroke-linecap: round; }
     .sv-txt { font-size: 14px; font-weight: 600; fill: var(--ink); }
 
     .skeleton-bar {
@@ -662,8 +686,8 @@
       padding: 0.75rem 1rem;
       border-radius: 0.875rem;
       border: none;
-      background: var(--accent);
-      color: var(--accent-fg);
+      background: var(--btn);
+      color: var(--btn-fg);
       font-size: var(--fs-body);
       font-weight: 700;
       cursor: pointer;
@@ -711,8 +735,8 @@
     }
 
     .tab-icon {
-      font-size: 1.125rem;
-      line-height: 1.1;
+      display: flex;
+      line-height: 1;
     }
 
     /* 접은 폰을 눕혔을 때: 아래 막대를 한 줄로 줄여 사진을 더 보이게 */
@@ -766,8 +790,10 @@
         <p class="hero-lead">배경부터 고르고, 그 안에 주인공을 놓아요. 두 그림의 차이만 보세요.</p>
       </div>
       <div id="learnSceneStrip" class="quick-cat-grid" role="group" aria-label="찍을 사진 종류"></div>
-      <div id="learnTopicRow" class="topic-row" role="group" aria-label="배울 내용"></div>
-      <div id="learnCard" class="card" aria-live="polite"></div>
+      <div class="card">
+        <div id="learnTopicRow" class="topic-seg" role="group" aria-label="배울 내용"></div>
+        <div id="learnCard" aria-live="polite"></div>
+      </div>
 
       <div class="card">
         <h2 class="card-h2">카메라에서 미리 알아 둘 것</h2>
@@ -781,17 +807,19 @@
         <p class="sub-note">메뉴 이름은 카메라 버전에 따라 조금 다를 수 있어요. 조용한 곳에서는 UHD 동영상을 찍으면서 스냅샷 버튼을 쓰는 방법도 있어요.</p>
       </div>
 
-      <!-- 인스타 관찰 기반 트렌드. 연구 근거가 아니므로 위 배우기 그림·문구와 섞지 않는다 -->
+      <!-- 2026년 한국 인기 채널 관찰 기반 트렌드. 연구 근거가 아니므로 트렌드 이름표를 붙여 따로 둔다 -->
       <div class="card">
-        <h2 class="card-h2">요즘 인스타에서 자주 보여요</h2>
-        <p class="sub-note" style="margin-top:0;">트렌드 · 실무 팁. 연구로 확인된 내용이 아니니 마음에 드는 것만 골라 해 보세요.</p>
+        <h2 class="card-h2">요즘 한국에서 많이 찍는 법</h2>
+        <p class="sub-note" style="margin-top:0;">2026 트렌드 · 실무 팁. 연구로 확인된 내용이 아니니 마음에 드는 것만 골라 해 보세요.</p>
         <ul class="step-list">
-          <li><strong>실패 방지 팁:</strong> 위 그림의 아쉬운 예를 먼저 보고, 피할 것 하나만 기억하고 찍어요.</li>
-          <li><strong>사진 위 한 줄:</strong> 올릴 때 사진 위에 짧은 한마디를 적어요.</li>
-          <li><strong>색 포인트 하나:</strong> 눈에 띄는 색을 하나만 넣어요.</li>
-          <li><strong>시리즈로 찍기:</strong> 같은 주제로 여러 장을 찍어 한 묶음으로 만들어요.</li>
-          <li><strong>과정과 완성 세트:</strong> 만드는 과정과 완성된 모습을 함께 찍어요.</li>
+          <li><strong>온몸 사진:</strong> 두세 걸음 물러나 발을 화면 아래쪽에, 얼굴을 화면 가운데 높이에 둬요. 머리 위는 넉넉히 비워요.</li>
+          <li><strong>밖에서 인물:</strong> 얼굴에 해가 바로 닿지 않게 해를 등지거나 그늘에 세우고, 뒤에는 짙은 색 벽이나 나무를 둬요.</li>
+          <li><strong>카페 테이블:</strong> 그릇이 둘이면 대각선, 셋이면 삼각형으로 놓아요. 작은 것은 앞, 키 큰 잔은 뒤예요.</li>
+          <li><strong>물러나서 당기기:</strong> 가까이 붙지 말고 일어나거나 물러나서 2~3배로 당겨요.</li>
+          <li><strong>밝기 살짝 낮추기:</strong> 주인공을 누른 뒤 해 모양을 조금 내려요. 하얗게 날아간 곳이 돌아와요.</li>
+          <li><strong>풍경:</strong> 한 발 물러나 발밑의 풀이나 돌을 같이 담아요. 물에 비치면 폰을 낮춰 위아래를 같게 담아요.</li>
         </ul>
+        <p class="sub-note">참고: 오늘의 주우재, 최마태의 POST IT, 올리버여행기, 혁크 (2026년 영상과 게시물)</p>
       </div>
     </section>
 
@@ -934,15 +962,15 @@
       </button>
       <nav class="tab-bar" role="tablist" aria-label="주요 화면 전환">
         <button id="tabBtnLearn" type="button" class="tab-btn" role="tab" aria-selected="true" aria-controls="tabPanelLearn" onclick="switchTab('learn')">
-          <span class="tab-icon" aria-hidden="true">📖</span>
+          <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.2 5.2 7.6 4.6 4 4.6v13.2c3.6 0 6.2.6 8 1.9 1.8-1.3 4.4-1.9 8-1.9V4.6c-3.6 0-6.2.6-8 1.9z"/><path d="M12 6.5v13.2"/></svg></span>
           <span>찍기 전 배우기</span>
         </button>
         <button id="tabBtnCoach" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tabPanelCoach" onclick="switchTab('coach')">
-          <span class="tab-icon" aria-hidden="true">🖼️</span>
+          <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17.5l5-4.5 3.5 3 3-2.5 4.5 4"/></svg></span>
           <span>내 사진 점검</span>
         </button>
         <button id="tabBtnAngle" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tabPanelAngle" onclick="switchTab('angle')">
-          <span class="tab-icon" aria-hidden="true">📐</span>
+          <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5h16"/><path d="M4 19.5L16.5 5"/><path d="M11 19.5a7 7 0 0 0-2.3-5.2"/></svg></span>
           <span>각도 연습</span>
         </button>
       </nav>
@@ -976,12 +1004,12 @@
         scene: 'P',
         targetPitch: 90,
         tol: 7,
-        handPoseTitle: '폰을 내 배꼽 앞까지 내리고 · 벽처럼 똑바로 세우세요',
-        handPoseSub: '위에서 내려찍으면 다리가 짧아 보여요. 배꼽 높이에서 정면을 바라보세요.',
-        tiltWord: '배꼽 높이 · 똑바로 세움',
+        handPoseTitle: '폰을 명치에서 가슴 높이에 두고 · 벽처럼 똑바로 세우세요',
+        handPoseSub: '두세 걸음 물러나 정면을 바라보세요. 내려찍으면 다리가 짧아 보이고, 폰을 낮춰 올려 찍으면 늘린 티가 나요.',
+        tiltWord: '명치~가슴 높이 · 똑바로 세움',
         heightZone: 'NAVEL',
         seatLabel: '얼굴에 그림자 없는 밝은 그늘·창빛 방향',
-        conclusion: '배꼽 높이에서 폰을 수직으로 세우면 다리가 길고 자연스럽게 나와요.'
+        conclusion: '명치에서 가슴 높이에 폰을 수직으로 세우고 물러나면 온몸이 자연스럽게 나와요.'
       },
       {
         id: 'FOOD_SINGLE',
@@ -1139,7 +1167,7 @@
     function updateThemeMeta() {
       const dark = isDarkActive();
       const meta = document.getElementById('metaThemeColor');
-      if (meta) meta.setAttribute('content', dark ? '#121212' : '#f7f8fa');
+      if (meta) meta.setAttribute('content', dark ? '#171411' : '#f6f3ee');
       const btn = document.getElementById('themeToggleBtn');
       if (btn) btn.textContent = dark ? '밝은 화면' : '어두운 화면';
     }
@@ -1533,7 +1561,7 @@
     }
 
     // =========================================================================
-    // 8. CANVAS RENDERING (OKABE-ITO BLUE SOLID vs ORANGE DASHED)
+    // 8. CANVAS RENDERING (GREEN SOLID = 이렇게 담으면, 글자 이름표를 늘 함께 쓴다)
     // =========================================================================
     function renderCanvas() {
       if (!loadedImg || !report) return;
@@ -1542,9 +1570,12 @@
       const ih = loadedImg.naturalHeight || loadedImg.height;
       const cw = 720;
       const ch = Math.max(240, Math.round((ih / iw) * cw));
-      c.width = cw;
-      c.height = ch;
+      // 그리는 좌표는 720 기준 그대로 두고, 화면 해상도만큼만 촘촘하게 그린다(사진 원본보다 크게는 안 함)
+      const scale = Math.max(1, Math.min(3, window.devicePixelRatio || 1, iw / cw));
+      c.width = Math.round(cw * scale);
+      c.height = Math.round(ch * scale);
       const ctx = c.getContext('2d');
+      ctx.setTransform(c.width / cw, 0, 0, c.height / ch, 0, 0);
 
       if (displayMode === 'before' || !showsFrame()) {
         ctx.drawImage(loadedImg, 0, 0, cw, ch);
@@ -1553,7 +1584,7 @@
 
       if (displayMode === 'after') {
         drawReframedToContext(ctx, cw, ch);
-        drawCanvasPill(ctx, 12, 12, '✓ 이렇게 담으면', '#005ab5', '#ffffff');
+        drawCanvasPill(ctx, 12, 12, '✓ 이렇게 담으면', '#0b6e4f', '#ffffff');
         return;
       }
 
@@ -1591,13 +1622,13 @@
         ctx.stroke();
         ctx.restore();
 
-        ctx.strokeStyle = '#56b4e9';
+        ctx.strokeStyle = '#6fd0a5';
         ctx.lineWidth = 5;
         ctx.strokeRect(gr.x, gr.y, gr.w, gr.h);
-        ctx.strokeStyle = '#005ab5';
+        ctx.strokeStyle = '#0b6e4f';
         ctx.lineWidth = 2;
         ctx.strokeRect(gr.x, gr.y, gr.w, gr.h);
-        drawCanvasPill(ctx, gr.x + 10, Math.max(8, gr.y + 10), '자리를 못 바꾸면 여기까지', '#005ab5', '#ffffff');
+        drawCanvasPill(ctx, gr.x + 10, Math.max(8, gr.y + 10), '자리를 못 바꾸면 여기까지', '#0b6e4f', '#ffffff');
 
       } else {
         drawReframedToContext(ctx, cw, ch);
@@ -1622,18 +1653,18 @@
         ctx.beginPath();
         ctx.arc(splitX, ch * 0.5, 23, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#005ab5';
+        ctx.strokeStyle = '#0b6e4f';
         ctx.lineWidth = 3;
         ctx.stroke();
 
-        ctx.fillStyle = '#1a1a1a';
+        ctx.fillStyle = '#1f1b16';
         ctx.font = '700 18px "Pretendard", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('↔', splitX, ch * 0.5 + 6);
         ctx.textAlign = 'left';
 
-        drawCanvasPill(ctx, 12, 12, '원본', '#181c22', '#ffffff');
-        drawCanvasPill(ctx, Math.max(12, cw - 175), 12, '✓ 이렇게 담으면', '#005ab5', '#ffffff');
+        drawCanvasPill(ctx, 12, 12, '원본', '#1b1815', '#ffffff');
+        drawCanvasPill(ctx, Math.max(12, cw - 175), 12, '✓ 이렇게 담으면', '#0b6e4f', '#ffffff');
       }
     }
 
@@ -1726,10 +1757,10 @@
 
     function buildGalaxyCameraMockupSvg(evSteps, target) {
       const dark = isDarkActive();
-      const ink = dark ? '#f1f5f9' : '#1a1a1a';
-      const muted = dark ? '#cbd5e1' : '#4b5563';
-      const accent = dark ? '#56b4e9' : '#005ab5';
-      const warn = dark ? '#e69f00' : '#d55e00';
+      const ink = dark ? '#f0ebe4' : '#1f1b16';
+      const muted = dark ? '#b9b0a4' : '#5c544a';
+      const accent = dark ? '#6fd0a5' : '#0b6e4f';
+      const warn = dark ? '#ffab70' : '#c2410c';
 
       const clamped = Math.max(-2, Math.min(2, evSteps));
       const barX0 = 66, barX1 = 214, barY = 122;

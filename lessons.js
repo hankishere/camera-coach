@@ -172,7 +172,7 @@
 
   const SIDE = {
     HALF_PORTRAIT: () => sv(`${table(112, 78)}${body(66, { mine: 1, sit: 1, arm: [[30, 104], [50, 72]] })}${body(236, { sit: 1, flip: 1 })}${phone(119, 60, 90)}${sight(127, 58, 218, 58)}${txt(172, 34, '상대 눈과 같은 높이')}`, '마주 앉아 팔꿈치를 테이블에 대고 상대 눈높이에 폰을 세운 모습'),
-    FULL_PORTRAIT: () => sv(`${body(58, { mine: 1, arm: [[10, 86], [30, 92]] })}${body(240, {})}${phone(93, 92, 90)}${sight(101, 92, 226, 92)}${txt(163, 82, '내 배꼽 높이')}`, '서서 폰을 배꼽 높이에 세우고 상대의 온몸을 찍는 모습'),
+    FULL_PORTRAIT: () => sv(`${body(58, { mine: 1, arm: [[12, 84], [30, 78]] })}${body(240, {})}${phone(93, 78, 90)}${sight(101, 78, 226, 78)}${txt(163, 68, '명치~가슴 높이')}`, '서서 폰을 명치에서 가슴 높이에 세우고 상대의 온몸을 찍는 모습'),
     FOOD_SINGLE: () => sv(`${table(112, 100)}${body(76, { mine: 1, sit: 1, arm: [[18, 92], [38, 66]] })}${phone(119, 60, 45)}${sight(126, 68, 160, 100)}<ellipse class="sv-food" cx="166" cy="104" rx="18" ry="4.5"/>${txt(176, 62, '절반만 숙이기', 'start')}`, '앉아서 폰을 절반만 숙여 접시를 비스듬히 내려다보는 모습'),
     FOOD_SPREAD: () => sv(`${table(112, 110)}${body(84, { mine: 1, arm: [[26, 56], [76, 44]] })}${phone(168, 40, 0)}${sight(168, 48, 168, 98)}<ellipse class="sv-food" cx="144" cy="104" rx="14" ry="4"/><ellipse class="sv-food" cx="184" cy="104" rx="16" ry="4"/>${txt(192, 44, '테이블과 나란히', 'start')}`, '서서 팔을 뻗어 테이블 바로 위에서 폰을 평평하게 든 모습'),
     FOOD_LAYER: () => sv(`${table(112, 110)}${body(76, { mine: 1, sit: 1, arm: [[18, 102], [44, 98]] })}${phone(126, 93, 90)}${sight(134, 94, 176, 94)}<rect class="sv-food" x="180" y="84" width="22" height="22" rx="2"/>${txt(214, 92, '케이크와 같은 높이', 'middle').replace('y="92"', 'y="72"')}`, '폰을 테이블 높이까지 내려 케이크 옆면을 찍는 모습'),
@@ -220,12 +220,12 @@
   L.FULL_PORTRAIT = {
     bg: { t: '뒤가 단순한 벽이나 길을 골라요', how: '간판과 주차된 차가 없는 쪽을 등지게 하세요. 머리 뒤로 기둥이 지나가면 한 걸음만 옆으로 옮겨요.',
       bad: ['간판과 기둥이 겹쳐요', () => shot(street({ extra: '<path d="M75 0V128" stroke="#5b6066" stroke-width="7"/><rect x="2" y="66" width="42" height="18" fill="#c8372e"/><rect x="106" y="50" width="42" height="18" fill="#2f6fa3"/><rect x="104" y="104" width="50" height="26" rx="8" fill="#5f6873"/>' }) + full({ x: 75, foot: 186, h: 138, leg: .54 }))], good: ['사람만 또렷해요', () => shot('<rect width="150" height="200" fill="#c9b79c"/><rect y="150" width="150" height="50" fill="#a9a59c"/>' + full({ x: 84, foot: 186, h: 138, leg: .54 }))] },
-    light: { t: '해를 등지게 하지 말고 밝은 그늘로', how: '실무 팁: 건물 그늘 끝처럼 밝지만 햇빛이 바로 닿지 않는 곳에 세우세요. 얼굴 그림자가 사라져요.', top: 1,
-      bad: ['해가 뒤라 사람이 까매요', () => shot(street({ sky: '#f4ead0', sun: [100, 44] }) + full({ x: 75, foot: 188, h: 146, leg: .54, lit: 'back' }))], good: ['그늘에서 색이 고르게 나와요', () => shot(street({ ground: '#a9a59c' }) + full({ x: 75, foot: 188, h: 146, leg: .54 }))] },
-    angle: { t: '폰을 내 배꼽 높이로 내려요', how: '폰을 배꼽 앞까지 내리고 벽처럼 세우세요. 눈높이에서 내려찍으면 다리가 짧아져요.', side: 1,
+    light: { t: '얼굴에 해가 바로 닿지 않는 밝은 그늘로', how: '실무 팁: 건물 그늘 끝처럼 밝지만 햇빛이 바로 닿지 않는 곳에 세우세요. 얼굴 그림자가 사라져요.', top: 1,
+      bad: ['뒤가 밝은 하늘이라 사람이 까매요', () => shot(street({ sky: '#f4ead0', sun: [100, 44] }) + full({ x: 75, foot: 188, h: 146, leg: .54, lit: 'back' }))], good: ['그늘에서 색이 고르게 나와요', () => shot(street({ ground: '#a9a59c' }) + full({ x: 75, foot: 188, h: 146, leg: .54 }))] },
+    angle: { t: '폰을 명치에서 가슴 높이에 세워요', how: '2026 트렌드: 폰을 명치에서 가슴 높이에 벽처럼 세우고 두세 걸음 물러나세요. 눈높이에서 내려찍으면 다리가 짧아지고, 폰을 낮춰 올려 찍으면 늘린 티가 나요.', side: 1,
       bad: ['위에서 찍어 다리가 짧아요', () => shot(street({ hz: 92 }) + full({ x: 75, foot: 180, h: 130, leg: .39, head: .098 }))], good: ['다리가 길어 보여요', () => shot(street({ hz: 146 }) + full({ x: 75, foot: 190, h: 156, leg: .57, head: .054 }))] },
-    place: { t: '발끝을 화면 맨 아래에 붙여요', how: '머리와 발끝이 다 들어왔는지 먼저 보세요. 발 아래 바닥은 조금만 남기면 키가 커 보여요.',
-      bad: ['발 아래 바닥이 너무 넓어요', () => shot(street({ hz: 108 }) + full({ x: 75, foot: 146, h: 108, leg: .52 }), { grid: 1 })], good: ['발끝이 아래에 붙었어요', () => shot(street({ hz: 138 }) + full({ x: 75, foot: 192, h: 146, leg: .55 }), { grid: 1 })] },
+    place: { t: '발을 화면 아래쪽에, 끝에서 조금만 띄워요', how: '머리와 발끝이 다 들어왔는지 먼저 보세요. 발 아래 바닥은 조금만 남기고 머리 위를 넉넉히 비우면 키가 커 보여요.',
+      bad: ['발 아래 바닥이 너무 넓어요', () => shot(street({ hz: 108 }) + full({ x: 75, foot: 146, h: 108, leg: .52 }), { grid: 1 })], good: ['발 아래가 조금만 남았어요', () => shot(street({ hz: 138 }) + full({ x: 75, foot: 192, h: 146, leg: .55 }), { grid: 1 })] },
     mood: { t: '걷는 순간을, 한쪽을 비워서', how: '"저기까지 걸어가 봐" 하고 걷는 방향 앞쪽을 넓게 남겨요. 촬영 기술: 걷는 동안 여러 장 이어서 찍으세요.',
       bad: ['차렷 자세로 서 있어요', () => shot(street() + full({ x: 75, foot: 184, h: 138, leg: .53 }))], good: ['걷는 쪽에 여백이 있어요', () => shot(street({ sky: '#f3dfc4', b1: '#e2c49c', b2: '#cfa97e', ground: '#cbb193' }) + full({ x: 102, foot: 188, h: 122, leg: .56, walk: 1 }))] }
   };
